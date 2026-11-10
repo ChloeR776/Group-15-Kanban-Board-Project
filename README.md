@@ -1,93 +1,74 @@
 # Group 15 Team Project
 
+## Requirements ##
 
+### Functional Requirements: ###
 
-## Getting started
+##### Task Management: #####
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+The system must allow users to create a new task.  (MVP) 
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+The system must allow users to edit an existing task. (MVP) 
 
-## Add your files
+The system must allow users to delete a task. (MVP)  
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+The system must display tasks on a Kanban board. (MVP)  
 
-```
-cd existing_repo
-git remote add origin https://git.cardiff.ac.uk/c24033160/group-15-team-project.git
-git branch -M main
-git push -uf origin main
-```
+The system must allow users to assign and reassign each task to a team member.  
 
-## Integrate with your tools
+##### AI Management: #####
 
-* [Set up project integrations](https://git.cardiff.ac.uk/c24033160/group-15-team-project/-/settings/integrations)
+When editing a task, the system must have a Context text field. (MVP)  
 
-## Collaborate with your team
+The system must have a ‘Copy context’ button on each task card allowing users to copy a task’s details to their clipboard. (MVP) 
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+The Context section must allow users to optionally select the AI tool used (Claude, ChatGPT, Cursor, Lovable, Replit, Other). 
 
-## Test and Deploy
+The system must pre-fill a new task’s context text field with a template containing the headings ‘Background’, ‘Constraints’, ‘Tried so far’, ‘Outcome’ and ‘Pick up’ 
 
-Use the built-in continuous integration in GitLab.
+##### Account Management: #####
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+The system must allow users to sign in. (MVP) 
 
-***
+##### Team Management: #####
 
-# Editing this README
+Users can join a project by using a link sent to them by someone already on the board. (MVP) 
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Users can be assigned a role of either administrator, developer or guest to determine whether they can change details such as the board name and can send out a link to join the board to other users. 
 
-## Suggestions for a good README
+The system must allow users to add, edit or delete team members. 
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+##### Deliverable Anchor Board: #####
 
-## Name
-Choose a self-explaining name for your project.
+The system must display four deliverable cards (Presentation, Demo, Report, Documentation) above the Kanban board. 
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+The system must allow users to input and save URLs for each deliverable card. 
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+The system must visually indicate the status of a deliverable card depending on if a link is present.  
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+##### Ease of Use: #####
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+The system must differentiate task cards based on whether they are tagged  
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+‘feature’ or ‘bug’ with a designated colour and icon.  
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+Each task card must display the task assignee's initials in an avatar next to their name. 
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+Task cards must indicate their due state (overdue, due today, upcoming or done) through colours. 
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+The system must save and display a timestamp next to the context field whenever the context or AI tool changes. 
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+The system must allow users to preview the Context as formatted Markdown. 
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+The system must allow users to move a task within or between columns by  
+dragging the card or by selecting from a dropdown menu.  
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+The system must show a toast message after an action is taken. 
 
-## License
-For open source projects, say how it is licensed.
+The system must allow users to filter the board by task owner and type  
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+The system must allow users to sort tasks by due date, date added or a by custom order.  
+
+The system must allow users to collapse and expand the ‘Done’ column. 
+
+ 
