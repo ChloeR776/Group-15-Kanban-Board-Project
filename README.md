@@ -100,23 +100,23 @@ The system will load and respond to actions within 1 second on boards up to 100 
 
 ### Data Requirements ###
 
-User name
-User email
-Hashed password
+- User name
+- User email
+- Hashed password
 
-Board name
-Board members
-Deliverable links
+- Board name
+- Board members
+- Deliverable links
 
-Task name
-Task description
-Task creation date
-Task due date
-Task context
-Assigned board
-AI Tool Used
-Label
-Task assignee
+- Task name
+- Task description
+- Task creation date
+- Task due date
+- Task context
+- Assigned board
+- AI Tool Used
+- Label
+- Task assignee
 
 
 
