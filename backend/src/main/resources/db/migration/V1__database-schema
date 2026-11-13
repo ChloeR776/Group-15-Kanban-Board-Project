@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS Task (
 CREATE TABLE IF NOT EXISTS Board_Users (
     userId   BIGINT PRIMARY KEY FOREIGN KEY,
     boardId  BIGINT PRIMARY KEY FOREIGN KEY,
-    userRole VARCHAR(50) NOT NULL DEFAULT='User',
+    userRole VARCHAR(50) NOT NULL DEFAULT='Guest',
     FOREIGN KEY userId REFERENCES Users.userId NOT NULL,
     FOREIGN KEY boardId REFERENCES Board.boardId NOT NULL
 
@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS Board_Users (
 INSERT INTO Users (username, userEmail, userPassword) VALUE ('Test', 'testEmail@test.com', 'Test');
 INSERT INTO Users (username, userEmail, userPassword) VALUE ('Admin', 'testAdmin@test.com', 'Admin');
 INSERT INTO Users (username, userEmail, userPassword) VALUE ('Developer', 'testDeveloper@test.com', 'Developer');
-INSERT INTO Users (username, userEmail, userPassword) VALUE ('User', 'testUser@test.com', 'User');
+INSERT INTO Users (username, userEmail, userPassword) VALUE ('Guest', 'testUser@test.com', 'Guest');
 
 INSERT INTO Board (boardName) VALUE ('Test Board');
 INSERT INTO Board (boardName) VALUE ('Test Board 2');
