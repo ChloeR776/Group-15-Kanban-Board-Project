@@ -9,9 +9,9 @@ CREATE TABLE IF NOT EXISTS Users (
     ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS Board (
-                                     boardId           BIGINT PRIMARY KEY AUTO_INCREMENT,
-                                     boardName         TEXT NOT NULL,
-                                     presentationLink  VARCHAR(2083),
+    boardId           BIGINT PRIMARY KEY AUTO_INCREMENT,
+    boardName         TEXT NOT NULL,
+    presentationLink  VARCHAR(2083),
     demoLink          VARCHAR(2083),
     reportLink        VARCHAR(2083),
     documentationLink VARCHAR(2083)
@@ -19,8 +19,8 @@ CREATE TABLE IF NOT EXISTS Board (
     ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS Task (
-                                    taskId           BIGINT PRIMARY KEY AUTO_INCREMENT,
-                                    taskName         VARCHAR(50) NOT NULL,
+    taskId           BIGINT PRIMARY KEY AUTO_INCREMENT,
+    taskName         VARCHAR(50) NOT NULL,
     taskDescription  TEXT,
     taskCreationDate TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
     taskDueDate      DATETIME,
@@ -35,9 +35,9 @@ CREATE TABLE IF NOT EXISTS Task (
     ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS Board_Users (
-                                           userId   BIGINT,
-                                           boardId  BIGINT,
-                                           userRole VARCHAR(50) NOT NULL DEFAULT 'Guest',
+    userId   BIGINT,
+    boardId  BIGINT,
+    userRole VARCHAR(50) NOT NULL DEFAULT 'Guest',
     PRIMARY KEY(userId, boardId),
     CONSTRAINT fk_userId FOREIGN KEY (userId) REFERENCES Users(userId),
     CONSTRAINT fk_boardId FOREIGN KEY (boardId) REFERENCES Board(boardId)
