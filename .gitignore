@@ -1,0 +1,16 @@
+# secrets
+.env
+
+# Java / Gradle
+build/
+.gradle/
+out/
+
+# Node
+node_modules/
+dist/
+
+# editors
+.idea/
+*.iml
+.vscode/
