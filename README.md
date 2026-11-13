@@ -48,9 +48,7 @@ The system must visually indicate the status of a deliverable card depending on 
 
 ##### Ease of Use: #####
 
-The system must differentiate task cards based on whether they are tagged  
-
-‘feature’ or ‘bug’ with a designated colour and icon.  
+The system must differentiate task cards based on whether they are tagged  ‘feature’ or ‘bug’ with a designated colour and icon.  
 
 Each task card must display the task assignee's initials in an avatar next to their name. 
 
@@ -60,8 +58,7 @@ The system must save and display a timestamp next to the context field whenever 
 
 The system must allow users to preview the Context as formatted Markdown. 
 
-The system must allow users to move a task within or between columns by  
-dragging the card or by selecting from a dropdown menu.  
+The system must allow users to move a task within or between columns by dragging the card or by selecting from a dropdown menu.  
 
 The system must show a toast message after an action is taken. 
 
@@ -71,4 +68,50 @@ The system must allow users to sort tasks by due date, date added or a by custom
 
 The system must allow users to collapse and expand the ‘Done’ column. 
 
- 
+### Non-Functional Requirements ###
+
+#### Accessibility ####
+
+The interface will target WCAG 2.2 level AA complience.
+
+The interface will not use colour as the sole distinguisher, offering a symbol and/or text alternitive.
+
+The interface will allow all actions to be performed while navigating with keybaord only.
+
+The interface will be fully compatable with screen readers.
+
+#### Compatability ####
+
+The application will be compatable with Chome, Edge and Firefox.
+
+#### Security ####
+
+The system will salt and adaptively hash passwords.
+
+The system will not store passwords in plaintext or include them in any logs.
+
+The system will limit access to board and task data to users who are members of the board.
+
+The system will not execute HTML or scrips when rendering user entered Markdown.
+
+#### Usability ####
+
+a
+
+#### Performance ####
+
+The system will load and respond to actions within 1 second on boards up to 100 cards.
+
+### Data Requirements ###
+
+b
+
+---
+
+### Idea Dump
+ - Microsoft auth integration
+ - Email updates - settings to disable
+ - Invite link via email
+ - ? Customisable columns
+ - ? Customiaable labels/tags
+ - ? Paid tiers & payment processing (paypal/visa dev account)
