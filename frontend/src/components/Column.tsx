@@ -6,7 +6,10 @@ type ColumnProps = {
 function Column({title}: ColumnProps) {
     return (
         <section className="column">
-            <h2>{title}</h2>
+            <header className="column-header">
+                <h2>{title}</h2>
+                <span className="column-task-count">0</span>
+            </header>
         </section>
     );
 }

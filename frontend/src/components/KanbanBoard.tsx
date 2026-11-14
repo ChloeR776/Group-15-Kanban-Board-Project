@@ -1,13 +1,18 @@
 import Column from "./Column.tsx";
 import './KanbanBoard.css'
 
-function KanbanBoard() {
+const columns = [
+    {status: 'to-do', title: 'To Do'},
+    {status: 'in-progress', title: 'In Progress'},
+    {status: 'review', title: 'Review'},
+    {status: 'done', title: 'Done'}
+]
 
-    const columnTitles = ['To Do', 'In Progress', 'Review', 'Done']
+function KanbanBoard() {
 
     return (
         <div className="kanban-board">
-            {columnTitles.map(columnTitle => <Column key={columnTitle} title={columnTitle}/>)}
+            {columns.map(column => <Column key={column.status} title={column.title}/>)}
         </div>
     );
 }
