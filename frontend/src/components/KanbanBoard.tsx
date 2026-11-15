@@ -31,12 +31,17 @@ function KanbanBoard() {
 
     return (
         <main className="kanban-board">
-            {columns.map(column => <Column key={column.status} title={column.title}>
-                {tasks
-                    .filter(task => task.status === column.status)
-                    .map(task => <TaskCard key={task.id} onSelect={() => handleSelectedTask(task.id)} task={task}/>)
-                }
-            </Column>)}
+            {columns.map(column => {
+                return (<Column key={column.status} title={column.title} taskCount={
+                    tasks.filter(task => task.status === column.status)
+                        .length
+                }>
+                    {tasks
+                        .filter(task => task.status === column.status)
+                        .map(task => <TaskCard key={task.id} onSelect={() => handleSelectedTask(task.id)} task={task}/>)
+                    }
+                </Column>)
+            })}
         </main>
     );
 }
