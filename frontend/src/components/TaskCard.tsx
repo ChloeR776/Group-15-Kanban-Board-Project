@@ -3,12 +3,15 @@ import './TaskCard.css'
 
 type TaskCardProps = {
     task: Task
+    onSelect: () => void
 }
 
-function TaskCard({task}: TaskCardProps) {
+function TaskCard({task, onSelect}: TaskCardProps) {
     return (
         <article className="task-card">
-            <h3>{task.title}</h3>
+            <h3>
+                <button onClick={onSelect}>{task.title}</button>
+            </h3>
         </article>
     );
 }
