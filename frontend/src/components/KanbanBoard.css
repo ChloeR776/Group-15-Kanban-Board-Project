@@ -1,0 +1,5 @@
+.kanban-board {
+    padding: 24px 32px;
+    display: flex;
+    gap: 16px;
+}
