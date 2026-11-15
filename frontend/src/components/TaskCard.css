@@ -1,0 +1,12 @@
+.task-card {
+    background-color: white;
+    border: 1px solid var(--border);
+    padding: 16px;
+    margin-top: 12px;
+    border-radius: 6px;
+}
+
+.task-card h3 {
+    font-size: 18px;
+    color: var(--text-heading);
+}

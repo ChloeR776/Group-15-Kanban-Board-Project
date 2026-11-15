@@ -1,4 +1,5 @@
 import type {Task} from "../types/task.ts";
+import './TaskCard.css'
 
 type TaskCardProps = {
     task: Task
@@ -6,8 +7,8 @@ type TaskCardProps = {
 
 function TaskCard({task}: TaskCardProps) {
     return (
-        <article>
-            {task.title}
+        <article className="task-card">
+            <h3>{task.title}</h3>
         </article>
     );
 }
