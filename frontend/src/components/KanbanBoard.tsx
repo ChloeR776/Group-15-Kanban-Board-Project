@@ -17,8 +17,24 @@ const columns: ColumnSetup[] = [
 ]
 
 const tasks: Task[] = [
-    {id: 1, title: 'Task 1', status: 'to-do'},
-    {id: 2, title: 'Task 2', status: 'to-do'}
+    {
+        id: 1, title: 'Task 1', status: 'to-do', creationDate: 'Placeholder', type: "feature",
+        description: null,
+        dueDate: null,
+        context: null,
+        aiToolUsed: null,
+        assigneeId: null
+    },
+    {
+        id: 2, title: 'Task 2', status: 'to-do',
+        description: null,
+        creationDate: "",
+        dueDate: null,
+        context: null,
+        aiToolUsed: null,
+        type: "feature",
+        assigneeId: null
+    }
 ]
 
 function KanbanBoard() {
