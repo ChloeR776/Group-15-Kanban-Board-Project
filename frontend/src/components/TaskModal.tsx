@@ -1,6 +1,6 @@
 import type {Task} from "../types/task.ts";
 import {useEffect, useRef} from "react";
-import './TaskCard.css'
+import './TaskModal.css'
 
 type TaskModalProps = {
     task: Task;
@@ -15,10 +15,13 @@ function TaskModal({task, onClose}: TaskModalProps) {
     }, [])
 
     return (
-        <dialog ref={modalRef} onClose={onClose}>
-            <h2> {task.title}</h2>
+        <dialog ref={modalRef} onClose={onClose} className="task-modal">
+            <header className="task-modal-header">
+                <h2> Edit task</h2>
+                <button type="button" onClick={onClose}>Close</button>
+            </header>
+            <h3> {task.title}</h3>
             <p>{task.status}</p>
-            <button type="button" onClick={onClose}>Close</button>
         </dialog>
     );
 }

@@ -1,0 +1,21 @@
+.task-modal {
+    border: 1px solid var(--border);
+    padding: 16px;
+    border-radius: 6px;
+    width: min(50vw, 720px);
+    max-height: 80vh;
+}
+
+.task-modal::backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.task-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.task-modal-header h2 {
+    margin: 0;
+}
