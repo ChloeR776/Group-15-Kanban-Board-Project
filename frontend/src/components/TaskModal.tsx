@@ -98,7 +98,7 @@ function TaskModal({task, onClose, onSave}: TaskModalProps) {
                         </label>
                         <label>
 
-                            <span> AI tool<span className="task-modal-hint">(optional)</span></span>
+                            <span> AI tool<span className="task-modal-hint"> (optional)</span></span>
                             <select defaultValue={task.aiToolUsed ?? ''} name="aiToolUsed">
                                 <option value="">None</option>
                                 {AI_TOOL_OPTIONS.map(option =>

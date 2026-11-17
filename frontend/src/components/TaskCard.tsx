@@ -17,7 +17,7 @@ function TaskCard({task, onSelect}: TaskCardProps) {
             <h3>
                 <button onClick={onSelect} type="button">{task.title}</button>
             </h3>
-            {task.dueDate && <time dateTime={task.dueDate}>{formatDate(task.dueDate)}</time>}
+            {task.dueDate && <time dateTime={task.dueDate}>Due {formatDate(task.dueDate)}</time>}
         </article>
     );
 }

@@ -8,7 +8,7 @@ import {STATUS_OPTIONS} from "../types/taskOptions.ts";
 
 const sampleTasks: Task[] = [
     {
-        id: 1, title: 'Task 1', status: 'to-do', creationDate: 'Placeholder', type: "feature",
+        id: 1, title: 'Task 1', status: 'to-do', creationDate: '', type: "feature",
         description: null,
         dueDate: null,
         context: null,
@@ -18,7 +18,7 @@ const sampleTasks: Task[] = [
     {
         id: 2, title: 'Task 2', status: 'to-do',
         description: null,
-        creationDate: "",
+        creationDate: '',
         dueDate: null,
         context: null,
         aiToolUsed: null,
