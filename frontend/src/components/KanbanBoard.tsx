@@ -22,7 +22,7 @@ const sampleTasks: Task[] = [
         dueDate: null,
         context: null,
         aiToolUsed: null,
-        type: "feature",
+        type: 'feature',
         assigneeId: null
     }
 ]
@@ -35,28 +35,27 @@ function KanbanBoard() {
 
     function handleSelectedTask(id: number) {
         setSelectedTaskId(id)
-        console.log("Task ID: " + id)
     }
 
     function handleSaveTask(updatedTask: Task) {
-        setTasks(tasks.map(task => task.id === updatedTask.id ? updatedTask : task))
+        setTasks(prev => prev.map(task => task.id === updatedTask.id ? updatedTask : task))
     }
 
     return (
         <main className="kanban-board">
             {STATUS_OPTIONS.map(column => {
+                const columnTasks = tasks.filter(task => task.status === column.value)
                 return (<Column key={column.value} title={column.label}
-                                taskCount={tasks.filter(task => task.status === column.value).length}>
-                    {tasks
-                        .filter(task => task.status === column.value)
-                        .map(task => <TaskCard key={task.id} onSelect={() => handleSelectedTask(task.id)} task={task}/>)
+                                taskCount={columnTasks.length}>
+                    {columnTasks.map(task => <TaskCard key={task.id} onSelect={() => handleSelectedTask(task.id)}
+                                                       task={task}/>)
                     }
                 </Column>)
             })}
             {selectedTask !== undefined ?
                 <TaskModal task={selectedTask} onSave={handleSaveTask}
-                           onClose={() => setSelectedTaskId(null)}>
-                </TaskModal> : null}
+                           onClose={() => setSelectedTaskId(null)}/>
+                : null}
 
         </main>
     );
