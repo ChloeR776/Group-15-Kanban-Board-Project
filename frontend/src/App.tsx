@@ -1,10 +1,13 @@
+import DarkMode from "./components/DarkMode/DarkMode.tsx";
 import KanbanBoard from "./components/KanbanBoard.tsx";
 
 function App() {
-
-    return (
-        <KanbanBoard/>
-    )
+  return (
+    <div>
+      <DarkMode />
+      <KanbanBoard />
+    </div>
+  );
 }
 
-export default App
+export default App;

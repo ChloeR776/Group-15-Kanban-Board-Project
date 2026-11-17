@@ -1,0 +1,40 @@
+ /* Dark mode */
+.dark-mode {
+    --text: #FFFFFF;
+    --bg: #02010c;
+    --column: #06021b;
+    --border: #282626;
+    --task-count: #071f37;
+    --button-bg: #071f37;
+    --button-bg2: #051424;
+}
+
+:root {
+    --text: #000000;
+    --bg: #f8fafc;
+    --column: #f0f5f9;
+    --border: #c9d5e0;
+    --task-count: #e6ecf2;
+    --button-bg: #f0f5f9;
+    --button-bg2: #d1d7de;
+}
+
+* {
+    transition: 0.6s;
+}
+
+.button{
+    border: 1px solid var(--border);
+    padding: 10px;
+    color: var(--text);
+    background-color: var(--button-bg);
+    font-size: 12;
+    font-style: bold;
+    border-radius: 10px;
+    float: right;
+    margin: 10px;
+}
+
+.button:hover{
+    background-color: var(--button-bg2);
+}
