@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import "./DarkMode.css";
+import Sun from "/src/resources/Sun.svg";
+import Moon from "/src/resources/Moon.svg";
 
 /** Start of the dark mode function */
 const DarkMode = () => {
@@ -29,7 +31,7 @@ const DarkMode = () => {
     <>
       <label>
         <button className="button" onClick={toggleDarkMode}>
-          Dark Mode Toggle
+          <img src={isDarkMode ? Moon : Sun} width={24} height={24} />
         </button>
       </label>
     </>
