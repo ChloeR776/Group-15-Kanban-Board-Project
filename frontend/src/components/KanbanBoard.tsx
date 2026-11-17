@@ -6,7 +6,7 @@ import {useState} from "react";
 import TaskModal from "./TaskModal.tsx";
 import {STATUS_OPTIONS} from "../types/taskOptions.ts";
 
-const tasks: Task[] = [
+const sampleTasks: Task[] = [
     {
         id: 1, title: 'Task 1', status: 'to-do', creationDate: 'Placeholder', type: "feature",
         description: null,
@@ -30,14 +30,17 @@ const tasks: Task[] = [
 function KanbanBoard() {
 
     const [selectedTaskId, setSelectedTaskId] = useState<null | number>(null)
+    const [tasks, setTasks] = useState(sampleTasks)
     const selectedTask = tasks.find(task => task.id === selectedTaskId)
-
 
     function handleSelectedTask(id: number) {
         setSelectedTaskId(id)
         console.log("Task ID: " + id)
     }
 
+    function handleSaveTask(updatedTask: Task) {
+        setTasks(tasks.map(task => task.id === updatedTask.id ? updatedTask : task))
+    }
 
     return (
         <main className="kanban-board">
@@ -51,7 +54,7 @@ function KanbanBoard() {
                 </Column>)
             })}
             {selectedTask !== undefined ?
-                <TaskModal task={selectedTask}
+                <TaskModal task={selectedTask} onSave={handleSaveTask}
                            onClose={() => setSelectedTaskId(null)}>
                 </TaskModal> : null}
 
