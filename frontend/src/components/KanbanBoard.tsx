@@ -1,20 +1,10 @@
 import Column from "./Column.tsx";
 import './KanbanBoard.css'
-import type {Task, TaskStatus} from "../types/task.ts";
+import type {Task} from "../types/task.ts";
 import TaskCard from "./TaskCard.tsx";
 import {useState} from "react";
 import TaskModal from "./TaskModal.tsx";
-
-type ColumnSetup = {
-    status: TaskStatus;
-    title: string
-}
-const columns: ColumnSetup[] = [
-    {status: 'to-do', title: 'To Do'},
-    {status: 'in-progress', title: 'In Progress'},
-    {status: 'review', title: 'Review'},
-    {status: 'done', title: 'Done'}
-]
+import {STATUS_OPTIONS} from "../types/taskOptions.ts";
 
 const tasks: Task[] = [
     {
@@ -51,11 +41,11 @@ function KanbanBoard() {
 
     return (
         <main className="kanban-board">
-            {columns.map(column => {
-                return (<Column key={column.status} title={column.title}
-                                taskCount={tasks.filter(task => task.status === column.status).length}>
+            {STATUS_OPTIONS.map(column => {
+                return (<Column key={column.value} title={column.label}
+                                taskCount={tasks.filter(task => task.status === column.value).length}>
                     {tasks
-                        .filter(task => task.status === column.status)
+                        .filter(task => task.status === column.value)
                         .map(task => <TaskCard key={task.id} onSelect={() => handleSelectedTask(task.id)} task={task}/>)
                     }
                 </Column>)

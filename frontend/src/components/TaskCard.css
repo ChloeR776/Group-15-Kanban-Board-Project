@@ -8,8 +8,10 @@
 }
 
 .task-card h3 {
-    font-size: 18px;
+    font-size: 16px;
     color: var(--text-heading);
+    font-weight: 600;
+    margin: 0;
 }
 
 .task-card button {
@@ -18,10 +20,24 @@
     padding: 0;
     font: inherit;
     cursor: pointer;
+    color: inherit;
+    text-align: left;
 }
 
 .task-card button::after {
     content: "";
     position: absolute;
     inset: 0;
+}
+
+.task-card button:focus-visible {
+    outline: none;
+}
+
+.task-card:focus-within {
+    outline: 2px solid var(--primary);
+}
+
+.task-card:hover {
+    border-color: var(--border-input);
 }

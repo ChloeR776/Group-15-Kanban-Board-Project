@@ -10,7 +10,7 @@ function TaskCard({task, onSelect}: TaskCardProps) {
     return (
         <article className="task-card">
             <h3>
-                <button onClick={onSelect}>{task.title}</button>
+                <button onClick={onSelect} type="button">{task.title}</button>
             </h3>
         </article>
     );
