@@ -33,8 +33,8 @@ test:gradle:
     MARIADB_PASSWORD: kanban
     MARIADB_ROOT_PASSWORD: root
     TEST_DB_URL: "jdbc:mariadb://mariadb:3306/kanban_test"
-    DB_USER: root
-    DB_PASSWORD: root
+    DB_USER: kanban
+    DB_PASSWORD: kanban
   script:
     - |
       for i in $(seq 1 30); do
