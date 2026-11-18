@@ -1,7 +1,7 @@
-import type {AiTool, Task, TaskStatus, TaskType} from "../types/task.ts";
+import type {AiTool, Task, TaskStatus, TaskType} from "../../types/task.ts";
 import {useEffect, useRef, type SubmitEvent} from "react";
 import './TaskModal.css'
-import {AI_TOOL_OPTIONS, STATUS_OPTIONS, TYPE_OPTIONS} from "../types/taskOptions.ts";
+import {AI_TOOL_OPTIONS, STATUS_OPTIONS, TYPE_OPTIONS} from "../../types/taskOptions.ts";
 
 type TaskModalProps = {
     task: Task;

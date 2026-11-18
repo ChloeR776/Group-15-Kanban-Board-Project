@@ -1,4 +1,4 @@
-import type {Task} from "../types/task.ts";
+import type {Task} from "../../types/task.ts";
 import './TaskCard.css'
 
 type TaskCardProps = {

@@ -1,10 +1,10 @@
-import Column from "./Column.tsx";
+import Column from "../Column/Column.tsx";
 import './KanbanBoard.css'
-import type {Task} from "../types/task.ts";
-import TaskCard from "./TaskCard.tsx";
+import type {Task} from "../../types/task.ts";
+import TaskCard from "../TaskCard/TaskCard.tsx";
 import {useState} from "react";
-import TaskModal from "./TaskModal.tsx";
-import {STATUS_OPTIONS} from "../types/taskOptions.ts";
+import TaskModal from "../TaskModal/TaskModal.tsx";
+import {STATUS_OPTIONS} from "../../types/taskOptions.ts";
 
 const sampleTasks: Task[] = [
     {
