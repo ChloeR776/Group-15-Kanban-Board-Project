@@ -2,6 +2,7 @@ import type {AiTool, Task, TaskStatus, TaskType} from "../../types/task.ts";
 import {useEffect, useRef, type SubmitEvent} from "react";
 import './TaskModal.css'
 import {AI_TOOL_OPTIONS, STATUS_OPTIONS, TYPE_OPTIONS} from "../../types/taskOptions.ts";
+import {formatDateLong} from "../../helpers/date.ts";
 
 type TaskModalProps = {
     task: Task;
@@ -47,7 +48,10 @@ function TaskModal({task, onClose, onSave}: TaskModalProps) {
         <dialog ref={modalRef} onClose={onClose} className="task-modal">
             <form onSubmit={handleSubmit}>
                 <header className="task-modal-header">
-                    <h2>Edit task</h2>
+                    <div className="task-modal-title">
+                        <h2>Edit task </h2>
+                        <span className="task-modal-added"> Added {formatDateLong(task.creationDate)}</span>
+                    </div>
                     <button type="button" onClick={onClose} aria-label="Close">×</button>
                 </header>
 

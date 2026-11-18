@@ -1,14 +1,10 @@
 import type {Task} from "../../types/task.ts";
 import './TaskCard.css'
+import {formatDateShort} from "../../helpers/date.ts";
 
 type TaskCardProps = {
     task: Task
     onSelect: () => void
-}
-
-function formatDate(date: string): string {
-    const dateToFormat = new Date(date + 'T00:00:00')
-    return dateToFormat.toLocaleDateString('en-GB', {day: 'numeric', month: 'short'})
 }
 
 function TaskCard({task, onSelect}: TaskCardProps) {
@@ -17,7 +13,7 @@ function TaskCard({task, onSelect}: TaskCardProps) {
             <h3>
                 <button onClick={onSelect} type="button">{task.title}</button>
             </h3>
-            {task.dueDate && <time dateTime={task.dueDate}>Due {formatDate(task.dueDate)}</time>}
+            {task.dueDate && <time dateTime={task.dueDate}>Due {formatDateShort(task.dueDate)}</time>}
         </article>
     );
 }

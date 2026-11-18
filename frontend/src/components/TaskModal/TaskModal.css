@@ -50,6 +50,17 @@
     height: 44px;
 }
 
+.task-modal-title {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.task-modal-added {
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
 .task-modal-footer button {
     font: inherit;
     font-size: 14px;
