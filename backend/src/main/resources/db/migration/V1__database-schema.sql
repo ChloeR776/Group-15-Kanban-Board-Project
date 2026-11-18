@@ -1,6 +1,3 @@
-CREATE DATABASE IF NOT EXISTS kanban;
-USE kanban;
-
 CREATE TABLE IF NOT EXISTS Users (
                                      userId          BIGINT PRIMARY KEY AUTO_INCREMENT,
                                      username        VARCHAR(50) NOT NULL UNIQUE,
@@ -57,7 +54,7 @@ INSERT INTO Task (taskName, taskDueDate, aiToolUsed, taskContext, assignedBoard)
 INSERT INTO Task (taskName, taskDueDate, aiToolUsed, taskContext, assignedBoard) VALUE ('Test Task 3', CURRENT_TIMESTAMP, 'ChatGPT', 'This is the task context', 2);
 
 INSERT INTO Board_Users (boardId, userId, userRole) VALUES (1,1, 'Owner');
-INSERT INTO Board_Users (boardId, userId, userRole) VALUES (1,2, 'Administrator');INSERT INTO Task (taskName, taskDueDate, aiToolUsed, taskContext, assignedBoard) VALUE ('Test Task 2', CURRENT_TIMESTAMP, 'ChatGPT', 'This is the task context', 1);
+INSERT INTO Board_Users (boardId, userId, userRole) VALUES (1,2, 'Administrator');
 
 INSERT INTO Board_Users (boardId, userId, userRole) VALUES (1,3, 'Developer');
 INSERT INTO Board_Users (boardId, userId) VALUES (1,4);
