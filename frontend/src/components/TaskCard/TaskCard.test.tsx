@@ -1,10 +1,8 @@
 import type {Task} from "../../types/task.ts";
-import {afterEach, describe, expect, it, vi} from "vitest";
-import {cleanup, fireEvent, render, screen} from "@testing-library/react";
-import TaskCard from "./TaskCard.tsx";
+import {describe, expect, it, vi} from "vitest";
+import { fireEvent, render, screen} from "@testing-library/react";
 import '@testing-library/jest-dom/vitest'
-
-afterEach(cleanup)
+import TaskCard from "./TaskCard.tsx";
 
 const testTask: Task = {
     id: 1,
@@ -21,6 +19,7 @@ const testTask: Task = {
 }
 
 describe('TaskCard', () => {
+
     it('should display the task title', () => {
             // Given there is a task titled "Task 1"
             // When the task card is displayed
