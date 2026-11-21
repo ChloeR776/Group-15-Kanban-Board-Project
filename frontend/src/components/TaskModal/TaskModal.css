@@ -5,6 +5,7 @@
     height: min(40rem, 90vh);
     padding: 0;
     color: var(--text);
+    background-color: var(--bg-secondary);
 }
 
 .task-modal::backdrop {
@@ -48,6 +49,7 @@
     cursor: pointer;
     width: 44px;
     height: 44px;
+    color: var(--text-heading);
 }
 
 .task-modal-title {
@@ -68,7 +70,8 @@
     border: 1px solid var(--border-input);
     cursor: pointer;
     border-radius: 6px;
-    background: white;
+    background: var(--bg-secondary);
+    color: var(--text-heading);
     min-height: 44px;
 }
 
@@ -76,6 +79,7 @@
     display: flex;
     gap: 12px;
 }
+
 .task-modal-footer button {
     font-weight: 500;
 
@@ -95,7 +99,7 @@
 
 .task-modal label {
     display: flex;
-    color:var(--text-heading);
+    color: var(--text-heading);
     flex-direction: column;
     margin-bottom: 16px;
     gap: 6px;
@@ -116,7 +120,7 @@
     flex-direction: column;
     padding: 16px 24px 16px 32px;
     border-left: 1px solid var(--border);
-    background-color: rgba(240, 245, 249, 0.5);
+    background-color: var(--bg-context);
 }
 
 .task-modal-details {
@@ -153,6 +157,8 @@
     padding: 8px 12px;
     border: 1px solid var(--border-input);
     border-radius: 6px;
+    background-color: var(--bg-input);
+    color: var(--text-heading);
 }
 
 .task-modal textarea {
