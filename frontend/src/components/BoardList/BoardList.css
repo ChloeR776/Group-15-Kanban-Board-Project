@@ -1,0 +1,70 @@
+.board-list {
+	max-width: 720px;
+	margin: 0 auto;
+	padding: 24px 16px;
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.board-list-title {
+	margin: 0 0 16px;
+	color: var(--text-heading);
+	font-size: 28px;
+}
+
+.board-list-items {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.board-list-card {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 16px 20px;
+	font: inherit;
+	text-align: left;
+	color: var(--text);
+	background-color: var(--column);
+	border: 1px solid var(--border);
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.board-list-card:hover {
+	background-color: var(--button-bg2);
+}
+
+.board-list-card:focus-visible {
+	outline: 3px solid var(--primary);
+	outline-offset: 2px;
+}
+
+.board-list-name {
+	color: var(--text-heading);
+	font-weight: 600;
+}
+
+.board-list-empty {
+	color: var(--text-muted);
+}
+
+.board-list-error {
+	color: var(--danger);
+}
+
+.role-badge {
+	flex-shrink: 0;
+	padding: 2px 10px;
+	font-size: 14px;
+	color: var(--text);
+	background-color: var(--task-count);
+	border: 1px solid var(--border);
+	border-radius: 32px;
+}
