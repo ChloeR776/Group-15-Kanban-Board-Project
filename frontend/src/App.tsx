@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import DarkMode from "./components/DarkMode/DarkMode.tsx";
-import KanbanBoard from "./components/KanbanBoard.tsx";
+import BoardList from "./components/BoardList/BoardList.tsx";
+import BoardPage from "./components/BoardPage/BoardPage.tsx";
 import LoginPage from "./components/Login/LoginPage.tsx";
 import { getCurrentUser, logout, type User } from "./api/authentication.ts";
 
 function App() {
 	const [user, setUser] = useState<User | null>(null);
 	const [checkingSession, setCheckingSession] = useState(true);
+	const [selectedBoardId, setSelectedBoardId] = useState<number | null>(null);
 
 	useEffect(() => {
 		getCurrentUser()
@@ -16,6 +18,7 @@ function App() {
 
 	async function handleLogout() {
 		await logout();
+		setSelectedBoardId(null);
 		setUser(null);
 	}
 
@@ -31,7 +34,15 @@ function App() {
 					<button className="button" onClick={handleLogout}>
 						Log out ({user.username})
 					</button>
-					<KanbanBoard />
+					{selectedBoardId === null ? (
+						<BoardList onOpenBoard={setSelectedBoardId} />
+					) : (
+						<BoardPage
+							boardId={selectedBoardId}
+							currentUserId={user.userId}
+							onBack={() => setSelectedBoardId(null)}
+						/>
+					)}
 				</>
 			) : (
 				<LoginPage onLogin={setUser} />
