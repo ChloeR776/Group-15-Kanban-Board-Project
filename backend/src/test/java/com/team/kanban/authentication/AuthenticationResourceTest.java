@@ -71,6 +71,13 @@ class AuthenticationResourceTest {
 	}
 
 	@Test
+	void apiNeedsLoginByDefault() {
+		given()
+				.when().get("/api/unprotected")
+				.then().statusCode(401);
+	}
+
+	@Test
 	void logoutClearsCookie() {
 		given()
 				.contentType(ContentType.JSON)
