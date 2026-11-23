@@ -10,6 +10,6 @@ UPDATE Users SET userPassword = '$2a$10$BZiWX9tWXHlGIB6ZKvpO1O2TvqOaBHdI.g7lwiRg
 UPDATE Users SET userPassword = '$2a$10$yzpvUTvFNpLk6eKPMZFTpO2IM/bN6D4h/kAn1WUMFXGVrliO8fQo2' WHERE userEmail = 'testDeveloper@test.com';
 UPDATE Users SET userPassword = '$2a$10$SHzSQS3cJN3gQr8w4GRK8ufcbHNhdHxho41JTRKz0udWesk9NAbDa' WHERE userEmail = 'testUser@test.com';
 
---
+-- Only allow valid roles
 ALTER TABLE Board_Users
     ADD CONSTRAINT chk_userRole CHECK (userRole IN ('Guest', 'Developer', 'Administrator', 'Owner'));
