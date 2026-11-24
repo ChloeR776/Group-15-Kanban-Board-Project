@@ -3,12 +3,14 @@ import DarkMode from "./components/DarkMode/DarkMode.tsx";
 import BoardList from "./components/BoardList/BoardList.tsx";
 import BoardPage from "./components/BoardPage/BoardPage.tsx";
 import LoginPage from "./components/Login/LoginPage.tsx";
+import SignUpPage from "./components/SignUp/SignUpPage.tsx";
 import { getCurrentUser, logout, type User } from "./api/authentication.ts";
 
 function App() {
 	const [user, setUser] = useState<User | null>(null);
 	const [checkingSession, setCheckingSession] = useState(true);
 	const [selectedBoardId, setSelectedBoardId] = useState<number | null>(null);
+	const [showingSignUp, setShowingSignUp] = useState(false);
 
 	useEffect(() => {
 		getCurrentUser()
@@ -19,6 +21,7 @@ function App() {
 	async function handleLogout() {
 		await logout();
 		setSelectedBoardId(null);
+		setShowingSignUp(false);
 		setUser(null);
 	}
 
@@ -44,8 +47,10 @@ function App() {
 						/>
 					)}
 				</>
+			) : showingSignUp ? (
+				<SignUpPage onSignUp={setUser} onShowLogin={() => setShowingSignUp(false)} />
 			) : (
-				<LoginPage onLogin={setUser} />
+				<LoginPage onLogin={setUser} onShowSignUp={() => setShowingSignUp(true)} />
 			)}
 		</div>
 	);

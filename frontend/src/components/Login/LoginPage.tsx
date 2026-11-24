@@ -4,9 +4,10 @@ import "./LoginPage.css";
 
 type LoginPageProps = {
 	onLogin: (user: User) => void;
+	onShowSignUp: () => void;
 };
 
-function LoginPage({ onLogin }: LoginPageProps) {
+function LoginPage({ onLogin, onShowSignUp }: LoginPageProps) {
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [error, setError] = useState<string | null>(null);
@@ -78,6 +79,13 @@ function LoginPage({ onLogin }: LoginPageProps) {
 				<button type="submit" className="login-submit" disabled={submitting}>
 					{submitting ? "Signing in…" : "Sign in"}
 				</button>
+
+				<p className="login-switch">
+					Don't have an account?{" "}
+					<button type="button" className="link-button" onClick={onShowSignUp}>
+						Create account
+					</button>
+				</p>
 			</form>
 		</main>
 	);
