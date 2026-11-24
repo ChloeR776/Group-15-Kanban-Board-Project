@@ -1,0 +1,193 @@
+.board-settings {
+	width: min(640px, 95vw);
+	max-height: 90vh;
+	padding: 0;
+	color: var(--text);
+	background-color: var(--bg-secondary);
+	border: 1px solid var(--border);
+	border-radius: 6px;
+}
+
+.board-settings::backdrop {
+	background-color: rgba(0, 0, 0, 0.5);
+}
+
+.board-settings-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 8px 24px;
+	border-bottom: 1px solid var(--border);
+}
+
+.board-settings-header h2 {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+	color: var(--text-heading);
+}
+
+.board-settings-header button {
+	width: 44px;
+	height: 44px;
+	font-size: 20px;
+	color: var(--text-heading);
+	background: none;
+	border: none;
+	cursor: pointer;
+}
+
+.board-settings-body {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 16px 24px 24px;
+}
+
+.board-settings-body h3 {
+	margin: 0 0 12px;
+	font-size: 16px;
+	color: var(--text-heading);
+}
+
+.board-settings-body label {
+	display: block;
+	margin-bottom: 6px;
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--text-heading);
+}
+
+.board-settings-message:empty,
+.board-settings-error:empty {
+	display: none;
+}
+
+.board-settings-message {
+	font-size: 15px;
+	color: var(--text-heading);
+}
+
+.board-settings-error {
+	font-size: 15px;
+	color: var(--danger);
+}
+
+.board-settings-hint {
+	margin-bottom: 12px;
+	font-size: 14px;
+	color: var(--text-muted);
+}
+
+.board-settings-add {
+	margin-bottom: 16px;
+}
+
+.board-settings-row {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.board-settings-row input,
+.board-settings-row select {
+	flex: 1 1 200px;
+}
+
+.board-settings input,
+.board-settings select {
+	font: inherit;
+	font-size: 15px;
+	padding: 8px 10px;
+	color: var(--text);
+	background-color: var(--bg-input);
+	border: 1px solid var(--border-input);
+	border-radius: 6px;
+}
+
+.board-settings-button {
+	font: inherit;
+	font-size: 15px;
+	font-weight: 600;
+	padding: 8px 14px;
+	color: var(--text);
+	background-color: var(--button-bg);
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	cursor: pointer;
+}
+
+.board-settings-button:hover:not(:disabled) {
+	background-color: var(--button-bg2);
+}
+
+.board-settings-button:disabled {
+	cursor: progress;
+	opacity: 0.6;
+}
+
+.board-settings-danger {
+	color: var(--danger);
+	border-color: var(--danger);
+}
+
+.board-settings :focus-visible {
+	outline: 3px solid var(--primary);
+	outline-offset: 2px;
+}
+
+.board-members {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	border: 1px solid var(--border);
+	border-radius: 6px;
+}
+
+.board-member {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	padding: 10px 14px;
+}
+
+.board-member + .board-member {
+	border-top: 1px solid var(--border);
+}
+
+.board-member-info {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.board-member-name {
+	font-weight: 600;
+	color: var(--text-heading);
+}
+
+.board-member-you {
+	font-weight: 400;
+	color: var(--text-muted);
+}
+
+.board-member-email {
+	font-size: 14px;
+	color: var(--text-muted);
+	overflow-wrap: anywhere;
+}
+
+.board-member-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.board-settings-transfer {
+	padding-top: 16px;
+	border-top: 1px solid var(--border);
+}
