@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { InvalidCredentialsError, login, type User } from "../../api/authentication.ts";
+import PasswordInput from "../PasswordInput/PasswordInput.tsx";
 import "./LoginPage.css";
 
 type LoginPageProps = {
@@ -55,9 +56,8 @@ function LoginPage({ onLogin, onShowSignUp }: LoginPageProps) {
 
 				<div className="login-field">
 					<label htmlFor="login-password">Password</label>
-					<input
+					<PasswordInput
 						id="login-password"
-						type="password"
 						autoComplete="current-password"
 						required
 						value={password}

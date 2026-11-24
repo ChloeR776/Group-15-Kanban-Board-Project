@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { SignUpError, signUp, type User } from "../../api/authentication.ts";
 import { meetsAllPasswordRules, PASSWORD_RULES } from "../../helpers/password.ts";
+import PasswordInput from "../PasswordInput/PasswordInput.tsx";
 import "../Login/LoginPage.css";
 import "./SignUpPage.css";
 
@@ -74,9 +75,8 @@ function SignUpPage({ onSignUp, onShowLogin }: SignUpPageProps) {
 
 				<div className="login-field">
 					<label htmlFor="sign-up-password">Password</label>
-					<input
+					<PasswordInput
 						id="sign-up-password"
-						type="password"
 						autoComplete="new-password"
 						required
 						value={password}
@@ -98,9 +98,8 @@ function SignUpPage({ onSignUp, onShowLogin }: SignUpPageProps) {
 
 				<div className="login-field">
 					<label htmlFor="sign-up-confirm">Confirm password</label>
-					<input
+					<PasswordInput
 						id="sign-up-confirm"
-						type="password"
 						autoComplete="new-password"
 						required
 						value={confirmPassword}
