@@ -17,6 +17,9 @@ public class Task extends PanacheEntityBase {
     @Column(name = "taskName")
     public String title;
 
+    @Column(name = "taskStatus")
+    public String status;
+
     @Column(name = "taskDescription")
     public String description;
 
