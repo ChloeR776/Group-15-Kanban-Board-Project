@@ -1,0 +1,15 @@
+package com.team.kanban.task;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+public final class TaskDtos {
+    private TaskDtos() {
+    }
+
+    public record TaskResponse(Long id, String title, String status, String description, LocalDateTime creationDate,
+                               LocalDate dueDate,
+                               String context, String aiToolUsed, String type, Long assigneeId) {
+
+    }
+}

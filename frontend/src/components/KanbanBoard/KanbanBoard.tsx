@@ -2,48 +2,42 @@ import Column from "../Column/Column.tsx";
 import './KanbanBoard.css'
 import type {Task} from "../../types/task.ts";
 import TaskCard from "../TaskCard/TaskCard.tsx";
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import TaskModal from "../TaskModal/TaskModal.tsx";
 import {STATUS_OPTIONS} from "../../types/taskOptions.ts";
+import {getTasks} from "../../api/tasks.ts";
 
-const sampleTasks: Task[] = [
-    {
-        id: 1,
-        title: 'Task 1',
-        status: 'to-do',
-        creationDate: '2026-11-18T21:15:37+00:00',
-        type: "feature",
-        description: null,
-        dueDate: null,
-        context: null,
-        aiToolUsed: null,
-        assigneeId: null
-    },
-    {
-        id: 2, title: 'Task 2',
-        status: 'to-do',
-        description: null,
-        creationDate: '2026-11-18T21:15:37+00:00',
-        dueDate: null,
-        context: null,
-        aiToolUsed: null,
-        type: 'feature',
-        assigneeId: null
-    }
-]
+type KanbanBoardProps = {
+    boardId: number
+}
 
-function KanbanBoard() {
+function KanbanBoard({boardId}: KanbanBoardProps) {
 
     const [selectedTaskId, setSelectedTaskId] = useState<null | number>(null)
-    const [tasks, setTasks] = useState(sampleTasks)
-    const selectedTask = tasks.find(task => task.id === selectedTaskId)
+    const [tasks, setTasks] = useState<Task[] | null>(null)
+    const [error, setError] = useState<string | null>(null);
+    const selectedTask = tasks?.find(task => task.id === selectedTaskId)
+
+    useEffect(() => {
+        getTasks(boardId)
+            .then(setTasks)
+            .catch(() => setError("Couldn't load your tasks. Please try again."));
+    }, [boardId])
 
     function handleSelectedTask(id: number) {
         setSelectedTaskId(id)
     }
 
     function handleSaveTask(updatedTask: Task) {
-        setTasks(prev => prev.map(task => task.id === updatedTask.id ? updatedTask : task))
+        setTasks(prev => prev && prev.map(task => task.id === updatedTask.id ? updatedTask : task))
+    }
+
+    if (error) {
+        return <p role="alert"> {error}</p>
+    }
+
+    if (tasks === null) {
+        return <p>Loading tasks...</p>
     }
 
     return (
@@ -57,10 +51,10 @@ function KanbanBoard() {
                     }
                 </Column>)
             })}
-            {selectedTask !== undefined ?
+            {selectedTask &&
                 <TaskModal task={selectedTask} onSave={handleSaveTask}
                            onClose={() => setSelectedTaskId(null)}/>
-                : null}
+            }
 
         </main>
     );

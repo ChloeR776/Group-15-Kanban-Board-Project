@@ -59,7 +59,7 @@ function BoardPage({ boardId, currentUserId, onBack }: BoardPageProps) {
 				</button>
 			</header>
 
-			<KanbanBoard />
+			<KanbanBoard boardId={boardId}/>
 
 			{settingsOpen && (
 				<BoardSettings
