@@ -1,5 +1,33 @@
 .kanban-board {
-    padding: 24px 32px;
+    padding: 8px 32px 24px;
     display: flex;
     gap: 16px;
+}
+
+.board-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 32px;
+    margin: 0;
+}
+
+.new-task-button {
+    background-color: var(--primary);
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.new-task-button:hover {
+    filter: brightness(0.9);
+}
+
+.new-task-button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
 }
