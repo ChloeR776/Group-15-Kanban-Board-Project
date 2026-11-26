@@ -46,6 +46,7 @@ public class TaskService {
     @Transactional
     public Task updateTask(Long boardId, Long taskId, UpdateTaskRequest taskRequest) {
         Task taskToUpdate = getTaskOnBoard(boardId, taskId);
+        checkVersion(taskToUpdate,taskRequest);
         validateTitle(taskRequest.title());
         return applyFields(taskToUpdate, taskRequest);
     }
@@ -75,6 +76,12 @@ public class TaskService {
             throw ApiError.of(Response.Status.NOT_FOUND, "Task not found");
         }
         return task;
+    }
+
+    private void checkVersion(Task task, UpdateTaskRequest taskRequest) {
+        if (!Objects.equals(task.version, taskRequest.version())) {
+            throw ApiError.of(Response.Status.CONFLICT, "This task has been updated while you were editing. Please refresh and try again.");
+        }
     }
 
     private void validateTitle(String title) {

@@ -46,7 +46,7 @@ public class TaskResource {
     }
 
     private TaskResponse mapTaskToDto(Task task) {
-        return new TaskResponse(task.id, task.title, task.status, task.description, task.creationDate, task.dueDate == null ? null : task.dueDate.toLocalDate(), task.context, task.aiToolUsed, task.type, task.assigneeId);
+        return new TaskResponse(task.id, task.title, task.status, task.description, task.creationDate, task.dueDate == null ? null : task.dueDate.toLocalDate(), task.context, task.aiToolUsed, task.type, task.assigneeId, task.version);
     }
 
 }

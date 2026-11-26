@@ -14,7 +14,8 @@ const testTask: Task = {
     dueDate: null,
     context: null,
     aiToolUsed: null,
-    assigneeId: null
+    assigneeId: null,
+    version: 0
 
 }
 

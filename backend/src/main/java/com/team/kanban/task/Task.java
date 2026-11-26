@@ -43,4 +43,8 @@ public class Task extends PanacheEntityBase {
 
     @Column(name = "taskAssignee")
     public Long assigneeId;
+
+    @Version
+    @Column(name = "taskVersion")
+    public Long version;
 }
