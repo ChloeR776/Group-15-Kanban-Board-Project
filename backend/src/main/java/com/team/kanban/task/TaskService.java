@@ -50,6 +50,12 @@ public class TaskService {
         return applyFields(taskToUpdate, taskRequest);
     }
 
+    @Transactional
+    public void deleteTask(Long boardId, Long taskId) {
+        Task taskToDelete = getTaskOnBoard(boardId, taskId);
+        taskToDelete.delete();
+    }
+
     private Task applyFields(Task task, TaskFields taskRequest) {
         task.title = taskRequest.title();
         task.status = taskRequest.status();
