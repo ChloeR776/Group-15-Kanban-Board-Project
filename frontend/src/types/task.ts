@@ -16,4 +16,7 @@ type Task = {
     type: TaskType
     assigneeId: number | null
 }
+
+export type UpdateTaskRequest = Omit<Task, 'id' | 'creationDate'>
+
 export type {Task, TaskStatus, TaskType, AiTool}

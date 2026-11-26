@@ -5,7 +5,7 @@ import TaskCard from "../TaskCard/TaskCard.tsx";
 import {useEffect, useState} from "react";
 import TaskModal from "../TaskModal/TaskModal.tsx";
 import {STATUS_OPTIONS} from "../../types/taskOptions.ts";
-import {getTasks} from "../../api/tasks.ts";
+import {getTasks, updateTask} from "../../api/tasks.ts";
 
 type KanbanBoardProps = {
     boardId: number
@@ -29,11 +29,14 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
     }
 
     function handleSaveTask(updatedTask: Task) {
-        setTasks(prev => prev && prev.map(task => task.id === updatedTask.id ? updatedTask : task))
+        const {id, creationDate, ...taskRequest} = updatedTask
+        updateTask(boardId, id, taskRequest)
+            .then(savedTask => setTasks(prev => prev && prev.map(task => task.id === savedTask.id ? savedTask : task)))
+            .catch(() => setError("Couldn't save your task. Please try again."))
     }
 
     if (error) {
-        return <p role="alert"> {error}</p>
+        return <p role="alert">{error}</p>
     }
 
     if (tasks === null) {
