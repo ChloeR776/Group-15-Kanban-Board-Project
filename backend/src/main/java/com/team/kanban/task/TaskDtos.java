@@ -10,21 +10,30 @@ public final class TaskDtos {
 
     public interface TaskFields {
         String title();
+
         String status();
+
         String description();
+
         LocalDate dueDate();
+
         String context();
+
         String aiToolUsed();
+
         String type();
+
         Long assigneeId();
     }
 
     public record TaskResponse(Long id, String title, String status, String description, LocalDateTime creationDate,
-                               LocalDate dueDate, String context, String aiToolUsed, String type, Long assigneeId) {
+                               LocalDate dueDate, String context, String aiToolUsed, String type, Long assigneeId,
+                               Long version) {
     }
 
     public record UpdateTaskRequest(String title, String status, String description, LocalDate dueDate, String context,
-                                    String aiToolUsed, String type, Long assigneeId) implements TaskFields {
+                                    String aiToolUsed, String type, Long assigneeId,
+                                    Long version) implements TaskFields {
     }
 
     public record CreateTaskRequest(String title, String status, String description, LocalDate dueDate, String context,

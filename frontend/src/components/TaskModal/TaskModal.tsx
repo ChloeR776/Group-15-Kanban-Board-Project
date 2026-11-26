@@ -41,6 +41,7 @@ function TaskModal({task, initialStatus, onClose, onSave, onDelete}: TaskModalPr
             context: getFormDataText('context'),
             aiToolUsed: formData.get('aiToolUsed') as AiTool || null,
             assigneeId: task?.assigneeId ?? null,
+            version: task?.version ?? 0
         }
         onSave(taskInput)
         onClose()
