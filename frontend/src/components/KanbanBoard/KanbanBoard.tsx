@@ -17,38 +17,48 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
 
     const [modal, setModal] = useState<ModalState>(null)
     const [tasks, setTasks] = useState<Task[] | null>(null)
-    const [error, setError] = useState<string | null>(null);
+    const [saveError, setSaveError] = useState<string | null>(null);
+    const [loadError, setLoadError] = useState<string | null>(null);
     const selectedTask = modal?.mode === 'edit' ? tasks?.find(task => task.id === modal.taskId) : undefined;
+    const isModalOpen = modal?.mode === 'create' || selectedTask !== undefined
 
     useEffect(() => {
         getTasks(boardId)
             .then(setTasks)
-            .catch(() => setError("Couldn't load your tasks. Please try again."));
+            .catch(() => setLoadError("Couldn't load your tasks. Please try again."));
     }, [boardId])
 
-    function handleSelectedTask(id: number) {
+    function handleEditTask(id: number) {
+        setSaveError(null)
         setModal({mode: 'edit', taskId: id})
     }
 
     function handleAddTask(status: TaskStatus) {
+        setSaveError(null)
         setModal({mode: 'create', status: status})
     }
 
     function handleSaveTask(taskInput: UpdateTaskRequest) {
         if (modal?.mode === 'edit') {
             updateTask(boardId, modal.taskId, taskInput)
-                .then(savedTask => setTasks(prev => prev && prev.map(task => task.id === savedTask.id ? savedTask : task)))
-                .catch(() => setError("Couldn't save your task. Please try again."))
+                .then(savedTask => {
+                    setTasks(prev => prev && prev.map(task => task.id === savedTask.id ? savedTask : task))
+                    setSaveError(null)
+                })
+                .catch(()=> setSaveError("Couldn't save your task. Please try again."))
         } else if (modal?.mode === 'create') {
             createTask(boardId, taskInput)
-                .then(savedTask => setTasks(prev => prev && [...prev, savedTask]))
-                .catch(() => setError("Couldn't save your task. Please try again."))
+                .then(savedTask =>  {
+                    setTasks(prev => prev && [...prev, savedTask])
+                    setSaveError(null)
+        })
+                .catch(() => setSaveError("Couldn't create your task. Please try again."))
         }
 
     }
 
-    if (error) {
-        return <p role="alert">{error}</p>
+    if (loadError) {
+        return <p role="alert">{loadError}</p>
     }
 
     if (tasks === null) {
@@ -58,6 +68,7 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
     return (
         <>
             <div className="board-toolbar">
+                {saveError && <p role="alert" className="board-error">{saveError}</p>}
                 <button type="button" className="new-task-button" onClick={() => handleAddTask('to-do')}>+ New task
                 </button>
             </div>
@@ -66,12 +77,12 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
                     const columnTasks = tasks.filter(task => task.status === column.value)
                     return (<Column key={column.value} title={column.label}
                                     taskCount={columnTasks.length}>
-                        {columnTasks.map(task => <TaskCard key={task.id} onSelect={() => handleSelectedTask(task.id)}
+                        {columnTasks.map(task => <TaskCard key={task.id} onSelect={() => handleEditTask(task.id)}
                                                            task={task}/>)
                         }
                     </Column>)
                 })}
-                {modal &&
+                {isModalOpen &&
                     <TaskModal task={selectedTask} initialStatus={modal?.mode === 'create' ? modal.status : undefined}
                                onSave={handleSaveTask}
                                onClose={() => setModal(null)}/>
