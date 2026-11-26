@@ -38,9 +38,8 @@ describe('TaskModal', () => {
         fireEvent.change(screen.getByLabelText(/Title/), {target: {value: 'New title'}})
         fireEvent.change(screen.getByLabelText('Description'), {target: {value: 'Added description'}})
         fireEvent.click(screen.getByRole('button', {name: 'Save'}))
-        // Then the updated task is saved with the same id and new details
+        // Then the updated task is saved with new details
         expect(onSave).toHaveBeenCalledWith(expect.objectContaining({
-            id: 1,
             title: 'New title',
             description: 'Added description'
         }))

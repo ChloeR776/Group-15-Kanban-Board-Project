@@ -1,16 +1,17 @@
-import type {AiTool, Task, TaskStatus, TaskType} from "../../types/task.ts";
+import type {AiTool, Task, TaskStatus, TaskType, UpdateTaskRequest} from "../../types/task.ts";
 import {useEffect, useRef, type SubmitEvent} from "react";
 import './TaskModal.css'
 import {AI_TOOL_OPTIONS, STATUS_OPTIONS, TYPE_OPTIONS} from "../../types/taskOptions.ts";
 import {formatDateLong} from "../../helpers/date.ts";
 
 type TaskModalProps = {
-    task: Task;
+    task?: Task;
+    initialStatus?: TaskStatus;
     onClose: () => void;
-    onSave: (task: Task) => void;
+    onSave: (taskInput: UpdateTaskRequest) => void;
 }
 
-function TaskModal({task, onClose, onSave}: TaskModalProps) {
+function TaskModal({task, initialStatus, onClose, onSave}: TaskModalProps) {
     const modalRef = useRef<HTMLDialogElement>(null);
 
     useEffect(() => {
@@ -30,8 +31,7 @@ function TaskModal({task, onClose, onSave}: TaskModalProps) {
             return
         }
 
-        const updatedTask: Task = {
-            ...task,
+        const taskInput: UpdateTaskRequest = {
             title: title,
             status: formData.get('status') as TaskStatus,
             type: formData.get('type') as TaskType,
@@ -39,8 +39,9 @@ function TaskModal({task, onClose, onSave}: TaskModalProps) {
             dueDate: getFormDataText('dueDate'),
             context: getFormDataText('context'),
             aiToolUsed: formData.get('aiToolUsed') as AiTool || null,
+            assigneeId: task?.assigneeId ?? null,
         }
-        onSave(updatedTask)
+        onSave(taskInput)
         onClose()
     }
 
@@ -49,8 +50,8 @@ function TaskModal({task, onClose, onSave}: TaskModalProps) {
             <form onSubmit={handleSubmit}>
                 <header className="task-modal-header">
                     <div className="task-modal-title">
-                        <h2>Edit task </h2>
-                        <span className="task-modal-added"> Added {formatDateLong(task.creationDate)}</span>
+                        <h2>{task ? 'Edit task' : 'Add task'}</h2>
+                        {task && <span className="task-modal-added"> Added {formatDateLong(task.creationDate)}</span>}
                     </div>
                     <button type="button" onClick={onClose} aria-label="Close">×</button>
                 </header>
@@ -59,12 +60,12 @@ function TaskModal({task, onClose, onSave}: TaskModalProps) {
                     <div className="task-modal-details">
                         <label>
                             <span>Title<span className="task-modal-hint"> (required) </span></span>
-                            <input type="text" name="title" defaultValue={task.title} required/>
+                            <input type="text" name="title" defaultValue={task?.title} required/>
                         </label>
 
                         <label>
                             Type
-                            <select defaultValue={task.type} name="type">
+                            <select defaultValue={task?.type} name="type">
                                 {TYPE_OPTIONS.map(option => <option key={option.value}
                                                                     value={option.value}>{option.label}</option>)}
                             </select>
@@ -72,7 +73,7 @@ function TaskModal({task, onClose, onSave}: TaskModalProps) {
 
                         <label>
                             Description
-                            <textarea defaultValue={task.description ?? ''} name="description"/>
+                            <textarea defaultValue={task?.description ?? ''} name="description"/>
                         </label>
 
                         <label className="task-modal-divider">
@@ -83,12 +84,12 @@ function TaskModal({task, onClose, onSave}: TaskModalProps) {
                         <div className="task-modal-row">
                             <label>
                                 Due date
-                                <input type="date" name="dueDate" defaultValue={task.dueDate?.slice(0, 10) ?? ''}/>
+                                <input type="date" name="dueDate" defaultValue={task?.dueDate?.slice(0, 10) ?? ''}/>
                             </label>
 
                             <label>
                                 Status
-                                <select defaultValue={task.status} name="status">
+                                <select defaultValue={task?.status ?? initialStatus} name="status">
                                     {STATUS_OPTIONS.map(option => <option key={option.value}
                                                                           value={option.value}>{option.label}</option>)}
                                 </select>
@@ -98,12 +99,12 @@ function TaskModal({task, onClose, onSave}: TaskModalProps) {
                     <div className="task-modal-context">
                         <label className="task-modal-context-field">
                             Context
-                            <textarea defaultValue={task.context ?? ''} name="context"/>
+                            <textarea defaultValue={task?.context ?? ''} name="context"/>
                         </label>
                         <label>
 
                             <span> AI tool<span className="task-modal-hint"> (optional)</span></span>
-                            <select defaultValue={task.aiToolUsed ?? ''} name="aiToolUsed">
+                            <select defaultValue={task?.aiToolUsed ?? ''} name="aiToolUsed">
                                 <option value="">None</option>
                                 {AI_TOOL_OPTIONS.map(option =>
                                     <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -112,8 +113,8 @@ function TaskModal({task, onClose, onSave}: TaskModalProps) {
                     </div>
                 </div>
                 <footer className="task-modal-footer">
-                    <button type="button" className="task-modal-delete">Delete task</button>
-                    <div>
+                    {task && <button type="button" className="task-modal-delete">Delete task</button>}
+                    <div className="task-modal-actions">
                         <button type="button" onClick={onClose}>Cancel</button>
                         <button type="submit" className="task-modal-save">Save</button>
                     </div>
