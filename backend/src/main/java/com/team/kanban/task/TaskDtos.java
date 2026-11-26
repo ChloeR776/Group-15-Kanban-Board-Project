@@ -8,8 +8,11 @@ public final class TaskDtos {
     }
 
     public record TaskResponse(Long id, String title, String status, String description, LocalDateTime creationDate,
-                               LocalDate dueDate,
-                               String context, String aiToolUsed, String type, Long assigneeId) {
+                               LocalDate dueDate, String context, String aiToolUsed, String type, Long assigneeId) {
 
+    }
+
+    public record UpdateTaskRequest(String title, String status, String description, LocalDate dueDate, String context,
+                                    String aiToolUsed, String type, Long assigneeId) {
     }
 }

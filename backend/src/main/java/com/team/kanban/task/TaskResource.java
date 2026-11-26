@@ -1,10 +1,11 @@
 package com.team.kanban.task;
 
+import com.team.kanban.task.TaskDtos.TaskResponse;
+import com.team.kanban.task.TaskDtos.UpdateTaskRequest;
 import io.quarkus.security.Authenticated;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
-import com.team.kanban.task.TaskDtos.TaskResponse;
 
 import java.util.List;
 
@@ -22,8 +23,15 @@ public class TaskResource {
         return taskList.stream().map(this::mapTaskToDto).toList();
     }
 
-    private TaskResponse mapTaskToDto(Task task) {
-        return new TaskResponse(task.id, task.title, task.status, task.description, task.creationDate, task.dueDate == null ? null : task.dueDate.toLocalDate(),
-                task.context, task.aiToolUsed, task.type, task.assigneeId);
+    @PUT
+    @Path("/{taskId}")
+    public TaskResponse updateTask(@PathParam("boardId") Long boardId, @PathParam("taskId") Long taskId, UpdateTaskRequest taskRequest) {
+        Task updatedTask = taskService.updateTask(boardId, taskId, taskRequest);
+        return mapTaskToDto(updatedTask);
     }
+
+    private TaskResponse mapTaskToDto(Task task) {
+        return new TaskResponse(task.id, task.title, task.status, task.description, task.creationDate, task.dueDate == null ? null : task.dueDate.toLocalDate(), task.context, task.aiToolUsed, task.type, task.assigneeId);
+    }
+
 }
