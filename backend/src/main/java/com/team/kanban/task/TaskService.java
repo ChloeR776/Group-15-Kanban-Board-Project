@@ -4,18 +4,23 @@ import com.team.kanban.board.BoardAccess;
 import com.team.kanban.board.BoardRole;
 import com.team.kanban.common.ApiError;
 import com.team.kanban.task.TaskDtos.UpdateTaskRequest;
+import com.team.kanban.task.TaskDtos.CreateTaskRequest;
+import com.team.kanban.task.TaskDtos.TaskFields;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.core.Response;
 
-
 import java.util.List;
 import java.util.Objects;
 
 @ApplicationScoped
 public class TaskService {
+
+    private static final String DEFAULT_STATUS = "to-do";
+    private static final int MAX_TITLE_LENGTH = 50;
+
     @Inject
     BoardAccess boardAccess;
 
@@ -25,13 +30,27 @@ public class TaskService {
     }
 
     @Transactional
+    public Task createTask(Long boardId, CreateTaskRequest taskRequest) {
+        boardAccess.require(boardId, BoardRole.DEVELOPER);
+        validateTitle(taskRequest.title());
+        Task createdTask = new Task();
+        createdTask.boardId = boardId;
+        applyFields(createdTask, taskRequest);
+        if (createdTask.status == null) {
+            createdTask.status = DEFAULT_STATUS;
+        }
+        createdTask.persist();
+        return createdTask;
+    }
+
+    @Transactional
     public Task updateTask(Long boardId, Long taskId, UpdateTaskRequest taskRequest) {
         Task taskToUpdate = getTaskOnBoard(boardId, taskId);
         validateTitle(taskRequest.title());
-        return applyUpdate(taskToUpdate, taskRequest);
+        return applyFields(taskToUpdate, taskRequest);
     }
 
-    private Task applyUpdate(Task task, UpdateTaskRequest taskRequest) {
+    private Task applyFields(Task task, TaskFields taskRequest) {
         task.title = taskRequest.title();
         task.status = taskRequest.status();
         task.description = taskRequest.description();
@@ -53,7 +72,7 @@ public class TaskService {
     }
 
     private void validateTitle(String title) {
-        if (title == null || title.isBlank() || title.length() > 50) {
+        if (title == null || title.isBlank() || title.length() > MAX_TITLE_LENGTH) {
             throw ApiError.of(Response.Status.BAD_REQUEST, "Task requires a valid Title.");
         }
     }
