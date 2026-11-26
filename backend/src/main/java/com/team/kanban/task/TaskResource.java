@@ -39,6 +39,12 @@ public class TaskResource {
         return mapTaskToDto(updatedTask);
     }
 
+    @DELETE
+    @Path("/{taskId}")
+    public void deleteTask(@PathParam("boardId") Long boardId,@PathParam("taskId") Long taskId) {
+        taskService.deleteTask(boardId,taskId);
+    }
+
     private TaskResponse mapTaskToDto(Task task) {
         return new TaskResponse(task.id, task.title, task.status, task.description, task.creationDate, task.dueDate == null ? null : task.dueDate.toLocalDate(), task.context, task.aiToolUsed, task.type, task.assigneeId);
     }

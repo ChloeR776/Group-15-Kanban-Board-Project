@@ -5,7 +5,7 @@ import TaskCard from "../TaskCard/TaskCard.tsx";
 import {useEffect, useState} from "react";
 import TaskModal from "../TaskModal/TaskModal.tsx";
 import {STATUS_OPTIONS} from "../../types/taskOptions.ts";
-import {createTask, getTasks, updateTask} from "../../api/tasks.ts";
+import {createTask, deleteTask, getTasks, updateTask} from "../../api/tasks.ts";
 
 type KanbanBoardProps = {
     boardId: number
@@ -45,16 +45,28 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
                     setTasks(prev => prev && prev.map(task => task.id === savedTask.id ? savedTask : task))
                     setSaveError(null)
                 })
-                .catch(()=> setSaveError("Couldn't save your task. Please try again."))
+                .catch(() => setSaveError("Couldn't save your task. Please try again."))
         } else if (modal?.mode === 'create') {
             createTask(boardId, taskInput)
-                .then(savedTask =>  {
+                .then(savedTask => {
                     setTasks(prev => prev && [...prev, savedTask])
                     setSaveError(null)
-        })
+                })
                 .catch(() => setSaveError("Couldn't create your task. Please try again."))
         }
 
+    }
+
+    function handleDeleteTask() {
+        if (modal?.mode === 'edit') {
+            deleteTask(boardId, modal.taskId)
+                .then(() => {
+                    setTasks(prev => prev && prev.filter(task => task.id !== modal.taskId))
+                    setSaveError(null)
+                    setModal(null)
+                })
+                .catch(() => setSaveError("Couldn't delete this task. Please try again."))
+        }
     }
 
     if (loadError) {
@@ -83,9 +95,12 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
                     </Column>)
                 })}
                 {isModalOpen &&
-                    <TaskModal task={selectedTask} initialStatus={modal?.mode === 'create' ? modal.status : undefined}
+                    <TaskModal task={selectedTask}
+                               initialStatus={modal?.mode === 'create' ? modal.status : undefined}
                                onSave={handleSaveTask}
-                               onClose={() => setModal(null)}/>
+                               onClose={() => setModal(null)}
+                               onDelete={handleDeleteTask}
+                    />
                 }
 
             </main>

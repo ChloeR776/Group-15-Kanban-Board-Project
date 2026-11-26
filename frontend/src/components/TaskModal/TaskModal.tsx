@@ -9,9 +9,10 @@ type TaskModalProps = {
     initialStatus?: TaskStatus;
     onClose: () => void;
     onSave: (taskInput: UpdateTaskRequest) => void;
+    onDelete?: () => void;
 }
 
-function TaskModal({task, initialStatus, onClose, onSave}: TaskModalProps) {
+function TaskModal({task, initialStatus, onClose, onSave, onDelete}: TaskModalProps) {
     const modalRef = useRef<HTMLDialogElement>(null);
 
     useEffect(() => {
@@ -113,7 +114,7 @@ function TaskModal({task, initialStatus, onClose, onSave}: TaskModalProps) {
                     </div>
                 </div>
                 <footer className="task-modal-footer">
-                    {task && <button type="button" className="task-modal-delete">Delete task</button>}
+                    {task && onDelete && <button type="button" className="task-modal-delete" onClick={onDelete}>Delete task</button>}
                     <div className="task-modal-actions">
                         <button type="button" onClick={onClose}>Cancel</button>
                         <button type="submit" className="task-modal-save">Save</button>

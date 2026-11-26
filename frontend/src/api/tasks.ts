@@ -18,3 +18,9 @@ export function createTask(boardId: number, createRequest: CreateTaskRequest): P
         body: JSON.stringify(createRequest),
     });
 }
+
+export function deleteTask(boardId: number, taskId: number): Promise<void> {
+    return request(`/boards/${boardId}/tasks/${taskId}`, {
+        method: "DELETE"
+    });
+}
