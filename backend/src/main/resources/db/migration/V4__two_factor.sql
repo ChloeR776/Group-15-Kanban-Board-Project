@@ -1,0 +1,11 @@
+ALTER TABLE Users
+    ADD COLUMN lastTotpStep BIGINT NULL,
+    ADD COLUMN failedTotpAttempts INT NOT NULL DEFAULT 0,
+    ADD COLUMN totpLockedUntil DATETIME NULL;
+
+CREATE TABLE IF NOT EXISTS RecoveryCodes (
+    recoveryCodeId BIGINT PRIMARY KEY AUTO_INCREMENT,
+    userId         BIGINT NOT NULL,
+    codeHash       CHAR(64) NOT NULL,
+    CONSTRAINT fk_recoveryCodeUser FOREIGN KEY (userId) REFERENCES Users(userId) ON DELETE CASCADE
+) ENGINE=InnoDB;
