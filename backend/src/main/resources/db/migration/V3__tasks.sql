@@ -1,2 +1,0 @@
-ALTER TABLE Task
-    ADD COLUMN taskStatus VARCHAR(25) NOT NULL DEFAULT 'to-do';
