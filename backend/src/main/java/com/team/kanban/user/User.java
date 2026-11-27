@@ -15,6 +15,7 @@ public class User extends PanacheEntityBase {
     public String userPassword;   // bcrypt hash, never plain text
     public String totpSecret;
     public boolean totpEnabled;
+    public boolean emailVerified;
 
     public static User findByEmail(String email) {
         return find("userEmail", email).firstResult();

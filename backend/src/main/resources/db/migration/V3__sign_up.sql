@@ -1,0 +1,5 @@
+ALTER TABLE Users
+    MODIFY COLUMN username VARCHAR(255) NOT NULL,
+    ADD COLUMN emailVerified BOOLEAN NOT NULL DEFAULT FALSE;
+
+UPDATE Users SET emailVerified = TRUE;

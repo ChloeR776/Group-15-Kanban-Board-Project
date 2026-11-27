@@ -21,7 +21,7 @@ describe("LoginPage", () => {
 		vi.mocked(login).mockResolvedValue(user);
 		const onLogin = vi.fn();
 
-		render(<LoginPage onLogin={onLogin} />);
+		render(<LoginPage onLogin={onLogin} onShowSignUp={vi.fn()} />);
 		submitLogin("testAdmin@test.com", "Admin");
 
 		await vi.waitFor(() => expect(onLogin).toHaveBeenCalledWith(user));
@@ -32,7 +32,7 @@ describe("LoginPage", () => {
 		vi.mocked(login).mockRejectedValue(new InvalidCredentialsError("Incorrect email or password."));
 		const onLogin = vi.fn();
 
-		render(<LoginPage onLogin={onLogin} />);
+		render(<LoginPage onLogin={onLogin} onShowSignUp={vi.fn()} />);
 		submitLogin("testAdmin@test.com", "wrong");
 
 		expect(await screen.findByText("Incorrect email or password.")).toBeInTheDocument();
@@ -43,7 +43,7 @@ describe("LoginPage", () => {
 	it("showsErrorWhenServerDown", async () => {
 		vi.mocked(login).mockRejectedValue(new TypeError("Failed to fetch"));
 
-		render(<LoginPage onLogin={vi.fn()} />);
+		render(<LoginPage onLogin={vi.fn()} onShowSignUp={vi.fn()} />);
 		submitLogin("testAdmin@test.com", "Admin");
 
 		expect(await screen.findByText(/Couldn't reach the server/)).toBeInTheDocument();

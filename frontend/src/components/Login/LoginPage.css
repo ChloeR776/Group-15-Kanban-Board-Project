@@ -91,3 +91,29 @@
 	cursor: progress;
 	opacity: 0.7;
 }
+
+.login-switch {
+	margin: 0;
+	text-align: center;
+	color: var(--text);
+	font-size: 15px;
+}
+
+.link-button {
+	font: inherit;
+	padding: 0;
+	color: #2563eb;
+	background: none;
+	border: none;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.dark-mode .link-button {
+	color: #8ab4ff;
+}
+
+.link-button:focus-visible {
+	outline: 3px solid #2563eb;
+	outline-offset: 2px;
+}

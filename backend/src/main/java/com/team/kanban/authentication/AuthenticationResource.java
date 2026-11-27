@@ -1,21 +1,28 @@
 package com.team.kanban.authentication;
 
+import com.team.kanban.common.ApiError;
 import com.team.kanban.user.User;
 import io.quarkus.elytron.security.common.BcryptUtil;
 import io.quarkus.security.Authenticated;
 import io.smallrye.jwt.build.Jwt;
 import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.*;
+import jakarta.ws.rs.core.Response.Status;
 import org.eclipse.microprofile.jwt.JsonWebToken;
 import java.time.Duration;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 @Path("/api/authentication")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class AuthenticationResource {
+
+    private static final Pattern EMAIL_FORMAT = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+    private static final int SESSION_SECONDS = 8 * 60 * 60;
 
     @Inject JsonWebToken jwt;
 
@@ -28,14 +35,40 @@ public class AuthenticationResource {
         if (u == null || !BcryptUtil.matches(req.password(), u.userPassword))
             return Response.status(401).build();
 
-        String token = Jwt.issuer("kanban")
-                .subject(u.userId.toString())
-                .groups("user")
-                .expiresIn(Duration.ofHours(8))
-                .sign();
+        return Response.ok(userDetails(u))
+                .cookie(authCookie(issueToken(u), SESSION_SECONDS))
+                .build();
+    }
 
-        return Response.ok(Map.of("userId", u.userId, "username", u.username))
-                .cookie(authCookie(token, 8 * 60 * 60))
+    @POST @Path("/sign-up") @PermitAll @Transactional
+    public Response signUp(SignUpRequest req) {
+        if (req == null || req.email() == null || req.email().isBlank())
+            throw ApiError.of(Status.BAD_REQUEST, "Enter an email address.");
+
+        String email = req.email().trim().toLowerCase();
+        if (email.length() > 255 || !EMAIL_FORMAT.matcher(email).matches())
+            throw ApiError.of(Status.BAD_REQUEST, "Enter a valid email address.");
+
+        String passwordProblem = PasswordRules.problemWith(req.password());
+        if (passwordProblem != null)
+            throw ApiError.of(Status.BAD_REQUEST, passwordProblem);
+
+        if (!req.password().equals(req.confirmPassword()))
+            throw ApiError.of(Status.BAD_REQUEST, "Passwords don't match.");
+
+        if (User.findByEmail(email) != null)
+            throw ApiError.of(Status.CONFLICT, "An account already uses that email address.");
+
+        User u = new User();
+        u.username = email;
+        u.userEmail = email;
+        u.userPassword = BcryptUtil.bcryptHash(req.password());
+        u.emailVerified = false;
+        u.persist();
+
+        return Response.status(Status.CREATED)
+                .entity(userDetails(u))
+                .cookie(authCookie(issueToken(u), SESSION_SECONDS))
                 .build();
     }
 
@@ -48,7 +81,24 @@ public class AuthenticationResource {
     public Map<String, Object> me() {
         User u = User.findById(Long.valueOf(jwt.getSubject()));
         if (u == null) throw new NotAuthorizedException("Bearer");
-        return Map.of("userId", u.userId, "username", u.username, "email", u.userEmail);
+        return userDetails(u);
+    }
+
+    private Map<String, Object> userDetails(User u) {
+        return Map.of(
+                "userId", u.userId,
+                "username", u.username,
+                "email", u.userEmail,
+                "emailVerified", u.emailVerified
+        );
+    }
+
+    private String issueToken(User u) {
+        return Jwt.issuer("kanban")
+                .subject(u.userId.toString())
+                .groups("user")
+                .expiresIn(Duration.ofSeconds(SESSION_SECONDS))
+                .sign();
     }
 
     private NewCookie authCookie(String value, int maxAge) {
