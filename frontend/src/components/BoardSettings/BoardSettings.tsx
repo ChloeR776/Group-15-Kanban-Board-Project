@@ -6,6 +6,7 @@ import {
 	changeMemberRole,
 	confirmDeleteBoard,
 	deleteBoard,
+	deleteBoard,
 	getMembers,
 	hasRoleAtLeast,
 	removeMember,
@@ -31,6 +32,7 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 	const [members, setMembers] = useState<BoardMember[]>([]);
 	const [inviteEmail, setInviteEmail] = useState("");
 	const [newMemberEmail, setNewMemberEmail] = useState("");
+	const [inviteEmail, setInviteEmail] = useState("");
 	// The name typed into the rename box, starting as the current name
 	const [boardName, setBoardName] = useState(board.name);
 	const [transferTargetId, setTransferTargetId] = useState("");
@@ -82,6 +84,20 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 			setBoardName(renamed.name);
 			onBoardChanged();
 			return `The board is now called ${renamed.name}.`;
+		});
+	}
+
+	function handleInvite(event: SyntheticEvent<HTMLFormElement>) {   // new
+		event.preventDefault();
+		const email = inviteEmail.trim();
+		if (!email) {
+			return;
+		}
+
+		runAction(async () => {
+			await inviteMember(board.id, email);
+			setInviteEmail("");
+			return `Invitation sent to ${email}.`;
 		});
 	}
 
