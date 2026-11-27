@@ -101,19 +101,6 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 		});
 	}
 
-	function handleInvite(event: SyntheticEvent<HTMLFormElement>) {   // new
-		event.preventDefault();
-		const email = inviteEmail.trim();
-		if (!email) {
-			return;
-		}
-
-		runAction(async () => {
-			await inviteMember(board.id, email);
-			setInviteEmail("");
-			return `Invitation sent to ${email}.`;
-		});
-	}
 
 	function handleRoleChange(member: BoardMember, role: BoardRole) {
 		runAction(async () => {
