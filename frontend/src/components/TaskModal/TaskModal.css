@@ -181,3 +181,8 @@
     padding-top: 16px;
 }
 
+.task-modal-actions {
+    display: flex;
+    gap: 12px;
+    margin-left: auto;
+}

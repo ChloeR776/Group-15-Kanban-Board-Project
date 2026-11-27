@@ -15,5 +15,9 @@ type Task = {
     aiToolUsed: AiTool | null
     type: TaskType
     assigneeId: number | null
+    version: number
 }
+
+export type UpdateTaskRequest = Omit<Task, 'id' | 'creationDate'>
+export type CreateTaskRequest = Pick<Task, 'title' | 'status'> & Partial<UpdateTaskRequest>
 export type {Task, TaskStatus, TaskType, AiTool}
