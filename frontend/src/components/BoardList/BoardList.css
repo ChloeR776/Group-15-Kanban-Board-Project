@@ -23,6 +23,7 @@
 
 .board-list-card {
 	width: 100%;
+	box-sizing: border-box;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -93,20 +94,25 @@
 	outline-offset: 2px;
 }
 
-/* Owner's bin icon sits inside the board card, after the role badge */
+/* Rename (pencil) and delete (bin) icons sit inside the board card, after the role badge */
 .board-list-row {
 	position: relative;
 }
 
 .board-list-card-owned {
-	padding-right: 60px;
+	padding-right: 96px;
 }
 
-.board-list-delete {
+.board-list-actions {
 	position: absolute;
 	top: 50%;
 	right: 14px;
 	transform: translateY(-50%);
+	display: flex;
+	gap: 2px;
+}
+
+.board-list-icon {
 	display: flex;
 	padding: 6px;
 	color: var(--text-muted);
@@ -116,12 +122,16 @@
 	cursor: pointer;
 }
 
-.board-list-delete:hover {
-	color: var(--danger);
+.board-list-icon:hover {
+	color: var(--text-heading);
 	background-color: var(--button-bg2);
 }
 
-.board-list-delete:focus-visible {
+.board-list-icon-danger:hover {
+	color: var(--danger);
+}
+
+.board-list-icon:focus-visible {
 	outline: 3px solid var(--primary);
 	outline-offset: 2px;
 }

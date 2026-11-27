@@ -20,8 +20,8 @@ class DeleteBoardTest {
 	@Inject
 	EntityManager entityManager;
 
-	// Creates a board owned by the Test user, with the Admin and Guest users as members
-	private static int createBoardWithMembers() {
+	// Creates a board owned by the Test user, with the Admin and Guest users as members (also used by RenameBoardTest)
+	static int createBoardWithMembers() {
 		String ownerToken = TestSession.loginAs(TestSession.OWNER_EMAIL);
 		int boardId = given()
 				.cookie("token", ownerToken)

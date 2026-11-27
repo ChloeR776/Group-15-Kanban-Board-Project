@@ -43,4 +43,15 @@ class BoardVerifiedEmailTest {
 				.when().delete("/api/boards/1")
 				.then().statusCode(403);
 	}
+
+	// Users who have not verified their email cannot rename boards
+	@Test
+	void unverifiedUserCannotRenameBoard() {
+		given()
+				.cookie("token", TestSession.signUp(TestSession.newEmail()))
+				.contentType(ContentType.JSON)
+				.body(Map.of("name", "Unverified Name"))
+				.when().patch("/api/boards/1")
+				.then().statusCode(403);
+	}
 }
