@@ -101,6 +101,11 @@ export function createBoard(name: string): Promise<BoardSummary> {
 	});
 }
 
+// Deletes a board with its tasks and members; only the Owner is allowed
+export function deleteBoard(boardId: number): Promise<void> {
+	return request(`/boards/${boardId}`, { method: "DELETE" });
+}
+
 export function getBoard(boardId: number): Promise<BoardDetails> {
 	return request(`/boards/${boardId}`);
 }
