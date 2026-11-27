@@ -4,6 +4,8 @@ import com.team.kanban.common.ApiError;
 import com.team.kanban.user.User;
 import io.quarkus.elytron.security.common.BcryptUtil;
 import io.quarkus.security.Authenticated;
+import io.smallrye.jwt.auth.principal.JWTParser;
+import io.smallrye.jwt.auth.principal.ParseException;
 import io.smallrye.jwt.build.Jwt;
 import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
@@ -23,8 +25,13 @@ public class AuthenticationResource {
 
     private static final Pattern EMAIL_FORMAT = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
     private static final int SESSION_SECONDS = 8 * 60 * 60;
+    private static final int PENDING_LOGIN_SECONDS = 5 * 60;
+    private static final String PENDING_LOGIN_COOKIE = "pending_login";
+    private static final String PENDING_LOGIN_GROUP = "two-factor-pending";
 
     @Inject JsonWebToken jwt;
+    @Inject JWTParser jwtParser;
+    @Inject TwoFactorService twoFactorService;
 
     @POST @Path("/login") @PermitAll
     public Response login(LoginRequest req) {
@@ -35,8 +42,28 @@ public class AuthenticationResource {
         if (u == null || !BcryptUtil.matches(req.password(), u.userPassword))
             return Response.status(401).build();
 
+        if (u.totpEnabled)
+            return Response.ok(Map.of("twoFactorRequired", true))
+                    .cookie(pendingLoginCookie(issuePendingLoginToken(u), PENDING_LOGIN_SECONDS))
+                    .build();
+
         return Response.ok(userDetails(u))
                 .cookie(authCookie(issueToken(u), SESSION_SECONDS))
+                .build();
+    }
+
+    @POST @Path("/login/two-factor") @PermitAll @Transactional
+    public Response loginWithCode(@CookieParam(PENDING_LOGIN_COOKIE) String pendingLoginToken, CodeRequest req) {
+        User u = pendingLoginUser(pendingLoginToken);
+        if (u == null || !u.totpEnabled)
+            return TwoFactorResource.problem(Status.UNAUTHORIZED, "Your sign-in has expired. Please sign in again.");
+
+        CodeCheck result = twoFactorService.check(u, req == null ? null : req.code(), true);
+        if (result != CodeCheck.ACCEPTED)
+            return TwoFactorResource.codeProblem(result);
+
+        return Response.ok(userDetails(u))
+                .cookie(authCookie(issueToken(u), SESSION_SECONDS), pendingLoginCookie("", 0))
                 .build();
     }
 
@@ -74,7 +101,7 @@ public class AuthenticationResource {
 
     @POST @Path("/logout") @PermitAll
     public Response logout() {
-        return Response.noContent().cookie(authCookie("", 0)).build();
+        return Response.noContent().cookie(authCookie("", 0), pendingLoginCookie("", 0)).build();
     }
 
     @GET @Path("/me") @Authenticated
@@ -89,7 +116,8 @@ public class AuthenticationResource {
                 "userId", u.userId,
                 "username", u.username,
                 "email", u.userEmail,
-                "emailVerified", u.emailVerified
+                "emailVerified", u.emailVerified,
+                "twoFactorEnabled", u.totpEnabled
         );
     }
 
@@ -99,6 +127,36 @@ public class AuthenticationResource {
                 .groups("user")
                 .expiresIn(Duration.ofSeconds(SESSION_SECONDS))
                 .sign();
+    }
+
+    private String issuePendingLoginToken(User u) {
+        return Jwt.issuer("kanban")
+                .subject(u.userId.toString())
+                .groups(PENDING_LOGIN_GROUP)
+                .expiresIn(Duration.ofSeconds(PENDING_LOGIN_SECONDS))
+                .sign();
+    }
+
+    private User pendingLoginUser(String pendingLoginToken) {
+        if (pendingLoginToken == null || pendingLoginToken.isBlank())
+            return null;
+        try {
+            JsonWebToken pendingLogin = jwtParser.parse(pendingLoginToken);
+            if (!pendingLogin.getGroups().contains(PENDING_LOGIN_GROUP))
+                return null;
+            return User.findById(Long.valueOf(pendingLogin.getSubject()));
+        } catch (ParseException e) {
+            return null;
+        }
+    }
+
+    private NewCookie pendingLoginCookie(String value, int maxAge) {
+        return new NewCookie.Builder(PENDING_LOGIN_COOKIE)
+                .value(value).path("/api/authentication/login").maxAge(maxAge)
+                .httpOnly(true)
+                .sameSite(NewCookie.SameSite.STRICT)
+                .secure(false)
+                .build();
     }
 
     private NewCookie authCookie(String value, int maxAge) {
