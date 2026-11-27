@@ -1,5 +1,6 @@
 package com.team.kanban.board;
 
+import com.team.kanban.authentication.RequiresVerifiedEmail;
 import com.team.kanban.board.BoardDtos.AddMemberRequest;
 import com.team.kanban.board.BoardDtos.ChangeRoleRequest;
 import com.team.kanban.board.BoardDtos.MemberResponse;
@@ -40,6 +41,7 @@ public class BoardMemberResource {
 
 	@POST
 	@Transactional
+	@RequiresVerifiedEmail
 	public Response addMember(AddMemberRequest request) {
 		boardAccess.require(boardId, BoardRole.ADMIN);
 
@@ -67,6 +69,7 @@ public class BoardMemberResource {
 	@PATCH
 	@Path("/{userId}")
 	@Transactional
+	@RequiresVerifiedEmail
 	public MemberResponse changeRole(@PathParam("userId") Long userId, ChangeRoleRequest request) {
 		BoardMember actor = boardAccess.require(boardId, BoardRole.ADMIN);
 
@@ -111,6 +114,7 @@ public class BoardMemberResource {
 	@POST
 	@Path("/transfer-ownership")
 	@Transactional
+	@RequiresVerifiedEmail
 	public List<MemberResponse> transferOwnership(TransferOwnershipRequest request) {
 		BoardMember owner = boardAccess.require(boardId, BoardRole.OWNER);
 

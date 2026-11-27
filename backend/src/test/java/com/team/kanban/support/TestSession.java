@@ -3,6 +3,7 @@ package com.team.kanban.support;
 import io.restassured.http.ContentType;
 
 import java.util.Map;
+import java.util.UUID;
 
 import static io.restassured.RestAssured.given;
 
@@ -26,6 +27,21 @@ public final class TestSession {
 	);
 
 	private TestSession() {
+	}
+
+	public static final String NEW_PASSWORD = "Str0ng!Pass";
+
+	public static String newEmail() {
+		return "new-" + UUID.randomUUID() + "@test.com";
+	}
+
+	public static String signUp(String email) {
+		return given()
+				.contentType(ContentType.JSON)
+				.body(Map.of("email", email, "password", NEW_PASSWORD, "confirmPassword", NEW_PASSWORD))
+				.when().post("/api/authentication/sign-up")
+				.then().statusCode(201)
+				.extract().cookie("token");
 	}
 
 	public static String loginAs(String email) {
