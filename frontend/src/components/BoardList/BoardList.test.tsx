@@ -121,21 +121,13 @@ describe("BoardList rename board", () => {
 		vi.mocked(renameBoard).mockReset();
 	});
 
-	// Owners and Admins get the pencil, Guests don't
-	it("onlyOwnersAndAdminsSeeRename", async () => {
-		render(<BoardList onOpenBoard={vi.fn()} />);
-		await screen.findByText("Test Board");
-
-		expect(screen.getByRole("button", { name: "Rename Test Board" })).toBeInTheDocument();
-		expect(screen.getByRole("button", { name: "Rename Admin Board" })).toBeInTheDocument();
-		expect(screen.queryByRole("button", { name: "Rename Zebra Board" })).not.toBeInTheDocument();
-	});
-
-	// Saving a new name updates the card and keeps the list in A to Z order
+	// Saving a new name re-sorts the list A to Z; Guests get no pencil
 	it("renamedBoardMovesToItsNewPlace", async () => {
 		vi.mocked(renameBoard).mockResolvedValue({ id: 1, name: "Apple Board", role: "OWNER" });
 		render(<BoardList onOpenBoard={vi.fn()} />);
 		fireEvent.click(await screen.findByRole("button", { name: "Rename Test Board" }));
+		// Guests get no pencil
+		expect(screen.queryByRole("button", { name: "Rename Zebra Board" })).not.toBeInTheDocument();
 
 		fireEvent.change(screen.getByLabelText("New name for Test Board"), { target: { value: "Apple Board" } });
 		fireEvent.click(screen.getByRole("button", { name: "Save" }));

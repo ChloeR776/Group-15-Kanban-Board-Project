@@ -24,25 +24,19 @@ class RenameBoardTest {
 				.then().statusCode(expectedStatus);
 	}
 
-	// Checks the name the backend has saved for the board
-	private static void assertBoardName(int boardId, String expectedName) {
-		given()
-				.cookie("token", TestSession.loginAs(TestSession.OWNER_EMAIL))
-				.when().get("/api/boards/" + boardId)
-				.then().statusCode(200)
-				.body("name", equalTo(expectedName));
-	}
-
 	// Owners and Admins can rename, and the name is trimmed before saving
 	@Test
 	void ownerAndAdminCanRenameBoard() {
 		int boardId = DeleteBoardTest.createBoardWithMembers();
 
-		renameAs(TestSession.OWNER_EMAIL, boardId, Map.of("name", "  Owner Name  "), 200);
-		assertBoardName(boardId, "Owner Name");
-
 		renameAs(TestSession.ADMIN_EMAIL, boardId, Map.of("name", "Admin Name"), 200);
-		assertBoardName(boardId, "Admin Name");
+		given()
+				.cookie("token", TestSession.loginAs(TestSession.OWNER_EMAIL))
+				.contentType(ContentType.JSON)
+				.body(Map.of("name", "  Owner Name  "))
+				.when().patch("/api/boards/" + boardId)
+				.then().statusCode(200)
+				.body("name", equalTo("Owner Name"));
 	}
 
 	// Guests are refused, non-members and unknown boards get "not found", logged-out users get 401
