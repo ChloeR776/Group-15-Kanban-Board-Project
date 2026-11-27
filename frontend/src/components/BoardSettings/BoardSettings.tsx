@@ -4,6 +4,7 @@ import {
 	assignableRoles,
 	canRemoveMember,
 	changeMemberRole,
+	deleteBoard,
 	getMembers,
 	hasRoleAtLeast,
 	removeMember,
@@ -109,6 +110,19 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 			await removeMember(board.id, currentUserId);
 			onLeftBoard();
 			return "You left the board.";
+		});
+	}
+
+	// Confirms, deletes the board, then sends the Owner back to their board list
+	function handleDeleteBoard() {
+		if (!window.confirm(`Delete ${board.name}? This permanently removes all its tasks and members.`)) {
+			return;
+		}
+
+		runAction(async () => {
+			await deleteBoard(board.id);
+			onLeftBoard();
+			return "The board was deleted.";
 		});
 	}
 
@@ -228,6 +242,18 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 												onClick={handleLeave}
 											>
 												Leave board
+											</button>
+										)}
+
+										{/* Only the Owner sees this, in their own row where non-owners see "Leave board" */}
+										{isMe && isOwner && (
+											<button
+												type="button"
+												className="board-settings-button board-settings-danger"
+												disabled={busy}
+												onClick={handleDeleteBoard}
+											>
+												Delete board
 											</button>
 										)}
 									</div>

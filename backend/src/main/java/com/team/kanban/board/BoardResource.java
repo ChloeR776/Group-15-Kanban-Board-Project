@@ -107,4 +107,25 @@ public class BoardResource {
 				membership.role
 		);
 	}
+
+	/**
+	 * Deletes a board along with its tasks and members. Only the Owner can do this.
+	 * Everything is removed in one transaction, so a failed delete leaves the board untouched.
+	 */
+	@DELETE
+	@Path("/{boardId}")
+	@Transactional
+	@RequiresVerifiedEmail
+	public void deleteBoard(@PathParam("boardId") Long boardId) {
+		// Non-members get "Board not found" and other roles get "no permission"
+		boardAccess.require(boardId, BoardRole.OWNER);
+
+		// Remove rows that point at the board first, so the database allows the board delete
+		Board.getEntityManager()
+				.createNativeQuery("DELETE FROM Task WHERE assignedBoard = :boardId")
+				.setParameter("boardId", boardId)
+				.executeUpdate();
+		BoardMember.delete("boardId", boardId);
+		Board.deleteById(boardId);
+	}
 }
