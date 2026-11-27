@@ -93,6 +93,14 @@ export function getBoards(): Promise<BoardSummary[]> {
 	return request("/boards");
 }
 
+// Creates a board; the backend makes the current user its Owner
+export function createBoard(name: string): Promise<BoardSummary> {
+	return request("/boards", {
+		method: "POST",
+		body: JSON.stringify({ name }),
+	});
+}
+
 export function getBoard(boardId: number): Promise<BoardDetails> {
 	return request(`/boards/${boardId}`);
 }
