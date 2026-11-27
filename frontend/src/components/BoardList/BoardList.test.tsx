@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import BoardList from "./BoardList.tsx";
-import { ApiError, createBoard, deleteBoard, getBoards } from "../../api/boards.ts";
+import { ApiError, createBoard, deleteBoard, getBoards, renameBoard } from "../../api/boards.ts";
 
 // Fake the API so tests do not need the backend
 vi.mock("../../api/boards.ts", async (importOriginal) => ({
@@ -10,6 +10,7 @@ vi.mock("../../api/boards.ts", async (importOriginal) => ({
 	getBoards: vi.fn(),
 	createBoard: vi.fn(),
 	deleteBoard: vi.fn(),
+	renameBoard: vi.fn(),
 }));
 
 // Renders the list, opens the name box and types a board name
@@ -106,5 +107,53 @@ describe("BoardList delete board", () => {
 		await waitFor(() => expect(screen.queryByText("Test Board")).not.toBeInTheDocument());
 		expect(deleteBoard).toHaveBeenCalledWith(1);
 		confirmSpy.mockRestore();
+	});
+});
+
+// Tests for renaming a board from the board list
+describe("BoardList rename board", () => {
+	beforeEach(() => {
+		vi.mocked(getBoards).mockResolvedValue([
+			{ id: 1, name: "Test Board", role: "OWNER" },
+			{ id: 2, name: "Admin Board", role: "ADMIN" },
+			{ id: 3, name: "Zebra Board", role: "GUEST" },
+		]);
+		vi.mocked(renameBoard).mockReset();
+	});
+
+	// Owners and Admins get the pencil, Guests don't
+	it("onlyOwnersAndAdminsSeeRename", async () => {
+		render(<BoardList onOpenBoard={vi.fn()} />);
+		await screen.findByText("Test Board");
+
+		expect(screen.getByRole("button", { name: "Rename Test Board" })).toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Rename Admin Board" })).toBeInTheDocument();
+		expect(screen.queryByRole("button", { name: "Rename Zebra Board" })).not.toBeInTheDocument();
+	});
+
+	// Saving a new name updates the card and keeps the list in A to Z order
+	it("renamedBoardMovesToItsNewPlace", async () => {
+		vi.mocked(renameBoard).mockResolvedValue({ id: 1, name: "Apple Board", role: "OWNER" });
+		render(<BoardList onOpenBoard={vi.fn()} />);
+		fireEvent.click(await screen.findByRole("button", { name: "Rename Test Board" }));
+
+		fireEvent.change(screen.getByLabelText("New name for Test Board"), { target: { value: "Apple Board" } });
+		fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+		expect(await screen.findByText("Apple Board")).toBeInTheDocument();
+		expect(renameBoard).toHaveBeenCalledWith(1, "Apple Board");
+		expect(screen.getAllByRole("listitem").map((item) => item.textContent))
+			.toEqual(["Admin BoardAdmin", "Apple BoardOwner", "Zebra BoardGuest"]);
+	});
+
+	// Escape closes the rename box without saving
+	it("escapeCancelsRename", async () => {
+		render(<BoardList onOpenBoard={vi.fn()} />);
+		fireEvent.click(await screen.findByRole("button", { name: "Rename Test Board" }));
+
+		fireEvent.keyDown(screen.getByLabelText("New name for Test Board"), { key: "Escape" });
+
+		expect(screen.getByText("Test Board")).toBeInTheDocument();
+		expect(renameBoard).not.toHaveBeenCalled();
 	});
 });

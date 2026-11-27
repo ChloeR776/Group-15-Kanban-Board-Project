@@ -2,12 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import BoardSettings from "./BoardSettings.tsx";
-import { deleteBoard, getMembers, type BoardDetails, type BoardMember, type BoardRole } from "../../api/boards.ts";
+import { deleteBoard, getMembers, renameBoard, type BoardDetails, type BoardMember, type BoardRole } from "../../api/boards.ts";
 
 vi.mock("../../api/boards.ts", async (importOriginal) => ({
 	...(await importOriginal<typeof import("../../api/boards.ts")>()),
 	getMembers: vi.fn(),
 	deleteBoard: vi.fn(),
+	renameBoard: vi.fn(),
 }));
 
 const members: BoardMember[] = [
@@ -28,18 +29,19 @@ function renderAs(role: BoardRole, currentUserId: number) {
 		documentationLink: null,
 	};
 
-	// Kept so the delete tests can check the user was sent back
+	// Kept so the delete and rename tests can check what happened
 	const onLeftBoard = vi.fn();
+	const onBoardChanged = vi.fn();
 	render(
 		<BoardSettings
 			board={board}
 			currentUserId={currentUserId}
 			onClose={vi.fn()}
-			onBoardChanged={vi.fn()}
+			onBoardChanged={onBoardChanged}
 			onLeftBoard={onLeftBoard}
 		/>
 	);
-	return { onLeftBoard };
+	return { onLeftBoard, onBoardChanged };
 }
 
 describe("BoardSettings", () => {
@@ -155,5 +157,38 @@ describe("BoardSettings delete board", () => {
 
 		await waitFor(() => expect(onLeftBoard).toHaveBeenCalled());
 		expect(deleteBoard).toHaveBeenCalledWith(1);
+	});
+});
+
+// Tests for renaming a board from Board settings
+describe("BoardSettings rename board", () => {
+	beforeEach(() => {
+		vi.mocked(getMembers).mockResolvedValue(members);
+		vi.mocked(renameBoard).mockReset();
+	});
+
+	// Owners and Admins see the name box, Guests don't
+	it("onlyOwnersAndAdminsSeeRename", async () => {
+		renderAs("ADMIN", 2);
+		expect(await screen.findByLabelText("Board name")).toHaveValue("Test Board");
+	});
+
+	it("guestDoesNotSeeRename", async () => {
+		renderAs("GUEST", 4);
+		await screen.findByText("Members (4)");
+		expect(screen.queryByLabelText("Board name")).not.toBeInTheDocument();
+	});
+
+	// Saving sends the new name, shows a message and refreshes the board
+	it("renamingSavesAndRefreshesBoard", async () => {
+		vi.mocked(renameBoard).mockResolvedValue({ id: 1, name: "New Name", role: "OWNER" });
+		const { onBoardChanged } = renderAs("OWNER", 1);
+
+		fireEvent.change(await screen.findByLabelText("Board name"), { target: { value: "New Name" } });
+		fireEvent.click(screen.getByRole("button", { name: "Rename" }));
+
+		expect(await screen.findByText("The board is now called New Name.")).toBeInTheDocument();
+		expect(renameBoard).toHaveBeenCalledWith(1, "New Name");
+		expect(onBoardChanged).toHaveBeenCalled();
 	});
 });
