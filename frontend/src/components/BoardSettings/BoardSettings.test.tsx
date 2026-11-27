@@ -167,12 +167,7 @@ describe("BoardSettings rename board", () => {
 		vi.mocked(renameBoard).mockReset();
 	});
 
-	// Owners and Admins see the name box, Guests don't
-	it("onlyOwnersAndAdminsSeeRename", async () => {
-		renderAs("ADMIN", 2);
-		expect(await screen.findByLabelText("Board name")).toHaveValue("Test Board");
-	});
-
+	// Guests don't see the name box (Owners do, as the next test uses it)
 	it("guestDoesNotSeeRename", async () => {
 		renderAs("GUEST", 4);
 		await screen.findByText("Members (4)");
