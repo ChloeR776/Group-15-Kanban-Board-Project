@@ -4,7 +4,7 @@ import com.team.kanban.authentication.CurrentUser;
 import com.team.kanban.authentication.RequiresVerifiedEmail;
 import com.team.kanban.board.BoardDtos.BoardDetails;
 import com.team.kanban.board.BoardDtos.BoardSummary;
-import com.team.kanban.board.BoardDtos.CreateBoardRequest;
+import com.team.kanban.board.BoardDtos.BoardNameRequest;
 import com.team.kanban.common.ApiError;
 import io.quarkus.security.Authenticated;
 import jakarta.inject.Inject;
@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 @Consumes(MediaType.APPLICATION_JSON)
 public class BoardResource {
 
-	// Longest board name allowed when creating a board
+	// Longest board name allowed when creating or renaming a board
 	static final int MAXIMUM_NAME_LENGTH = 100;
 
 	@Inject
@@ -57,7 +57,7 @@ public class BoardResource {
 	@POST
 	@Transactional
 	@RequiresVerifiedEmail
-	public Response createBoard(CreateBoardRequest request) {
+	public Response createBoard(BoardNameRequest request) {
 		String name = validBoardName(request);
 
 		// Save the board first so it gets an id
@@ -77,7 +77,7 @@ public class BoardResource {
 	}
 
 	// Trims the name and rejects it if it is missing, blank or too long
-	private String validBoardName(CreateBoardRequest request) {
+	private String validBoardName(BoardNameRequest request) {
 		String name = request == null || request.name() == null ? "" : request.name().trim();
 		if (name.isEmpty()) {
 			throw ApiError.of(Status.BAD_REQUEST, "Board name is required.");
@@ -106,6 +106,19 @@ public class BoardResource {
 				board.documentationLink,
 				membership.role
 		);
+	}
+
+	// Renames a board. Owners and Admins can do this; the name follows the same rules as creating
+	@PATCH
+	@Path("/{boardId}")
+	@Transactional
+	@RequiresVerifiedEmail
+	public BoardSummary renameBoard(@PathParam("boardId") Long boardId, BoardNameRequest request) {
+		// Non-members get "Board not found" and Guests get "no permission"
+		BoardMember membership = boardAccess.require(boardId, BoardRole.ADMIN);
+		Board board = Board.findById(boardId);
+		board.name = validBoardName(request);
+		return new BoardSummary(board.id, board.name, membership.role);
 	}
 
 	/**
