@@ -5,6 +5,7 @@ import {
 	assignableRoles,
 	canRemoveMember,
 	changeMemberRole,
+	confirmDeleteBoard,
 	deleteBoard,
 	getMembers,
 	hasRoleAtLeast,
@@ -118,7 +119,7 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 
 	// Confirms, deletes the board, then sends the Owner back to their board list
 	function handleDeleteBoard() {
-		if (!window.confirm(`Delete ${board.name}? This permanently removes all its tasks and members.`)) {
+		if (!confirmDeleteBoard(board.name)) {
 			return;
 		}
 

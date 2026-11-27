@@ -106,6 +106,11 @@ export function deleteBoard(boardId: number): Promise<void> {
 	return request(`/boards/${boardId}`, { method: "DELETE" });
 }
 
+// Asks the user to confirm deleting a board; shared by the board list and Board settings
+export function confirmDeleteBoard(boardName: string): boolean {
+	return window.confirm(`Delete ${boardName}? This permanently removes all its tasks and members.`);
+}
+
 export function getBoard(boardId: number): Promise<BoardDetails> {
 	return request(`/boards/${boardId}`);
 }

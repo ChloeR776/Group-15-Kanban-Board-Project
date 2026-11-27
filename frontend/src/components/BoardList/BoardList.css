@@ -51,6 +51,81 @@
 	font-weight: 600;
 }
 
+/* Space between the "+ New board" card and the board list */
+.board-list-new {
+	margin-bottom: 12px;
+}
+
+/* Inline name box shown after clicking "+ New board" */
+.board-list-create,
+.board-list-create:hover {
+	cursor: default;
+	background-color: var(--column);
+}
+
+.board-list-create input {
+	flex: 1;
+	font: inherit;
+	padding: 8px 10px;
+	color: var(--text);
+	background-color: var(--bg-input);
+	border: 1px solid var(--border-input);
+	border-radius: 6px;
+}
+
+.board-list-create button {
+	font: inherit;
+	font-weight: 600;
+	padding: 8px 14px;
+	color: var(--text);
+	background-color: var(--button-bg);
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	cursor: pointer;
+}
+
+.board-list-create button:hover {
+	background-color: var(--button-bg2);
+}
+
+.board-list-create :focus-visible {
+	outline: 3px solid var(--primary);
+	outline-offset: 2px;
+}
+
+/* Owner's bin icon sits inside the board card, after the role badge */
+.board-list-row {
+	position: relative;
+}
+
+.board-list-card-owned {
+	padding-right: 60px;
+}
+
+.board-list-delete {
+	position: absolute;
+	top: 50%;
+	right: 14px;
+	transform: translateY(-50%);
+	display: flex;
+	padding: 6px;
+	color: var(--text-muted);
+	background: none;
+	border: none;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.board-list-delete:hover {
+	color: var(--danger);
+	background-color: var(--button-bg2);
+}
+
+.board-list-delete:focus-visible {
+	outline: 3px solid var(--primary);
+	outline-offset: 2px;
+}
+
 .board-list-empty {
 	color: var(--text-muted);
 }
