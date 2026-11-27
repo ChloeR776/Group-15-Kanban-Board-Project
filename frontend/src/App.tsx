@@ -4,6 +4,8 @@ import BoardList from "./components/BoardList/BoardList.tsx";
 import BoardPage from "./components/BoardPage/BoardPage.tsx";
 import LoginPage from "./components/Login/LoginPage.tsx";
 import SignUpPage from "./components/SignUp/SignUpPage.tsx";
+import AccountButton from "./components/AccountButton/AccountButton.tsx";
+import AccountPage from "./components/AccountPage/AccountPage.tsx";
 import { getCurrentUser, logout, type User } from "./api/authentication.ts";
 import { acceptInvitation } from "./api/boards.ts";
 import { ApiError } from "./api/boards.ts";
@@ -13,6 +15,7 @@ function App() {
 	const [checkingSession, setCheckingSession] = useState(true);
 	const [selectedBoardId, setSelectedBoardId] = useState<number | null>(null);
 	const [showingSignUp, setShowingSignUp] = useState(false);
+	const [showingAccount, setShowingAccount] = useState(false);
 	const [inviteMessage, setInviteMessage] = useState<string | null>(null);
 	const [boardListKey, setBoardListKey] = useState(0);
 
@@ -54,6 +57,7 @@ function App() {
 		await logout();
 		setSelectedBoardId(null);
 		setShowingSignUp(false);
+		setShowingAccount(false);
 		setUser(null);
 	}
 
@@ -66,10 +70,13 @@ function App() {
 			<DarkMode />
 			{user ? (
 				<>
+					<AccountButton onClick={() => setShowingAccount(true)} />
 					<button className="button" onClick={handleLogout}>
 						Log out ({user.username})
 					</button>
-					{selectedBoardId === null ? (
+					{showingAccount ? (
+						<AccountPage user={user} onBack={() => setShowingAccount(false)} onUserChange={setUser} />
+					) : selectedBoardId === null ? (
 						<BoardList onOpenBoard={setSelectedBoardId} />
 					) : (
 						<BoardPage
