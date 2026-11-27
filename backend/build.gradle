@@ -9,6 +9,9 @@ repositories {
 }
 
 dependencies {
+    implementation 'io.quarkiverse.mailpit:quarkus-mailpit:2.1.0'
+    implementation 'io.quarkiverse.mailpit:quarkus-mailpit-testing:2.1.0'
+    implementation 'io.quarkus:quarkus-mailer'
     implementation enforcedPlatform("${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}")
     implementation 'io.quarkus:quarkus-flyway'
     implementation 'io.quarkus:quarkus-hibernate-validator'
