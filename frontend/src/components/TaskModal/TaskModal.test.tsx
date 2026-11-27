@@ -45,4 +45,32 @@ describe('TaskModal', () => {
             description: 'Added description'
         }))
     });
+
+    it('should save the updated task', () => {
+        // Given there is a task titled "Old title" with a blank description
+        const onSave = vi.fn()
+        render(<TaskModal task={{...testTask, title: 'Old title', description: null}} onClose={() => {
+        }} onSave={onSave}/>)
+        // When the user changes the title, adds a description and clicks Save
+        fireEvent.change(screen.getByLabelText(/Title/), {target: {value: 'New title'}})
+        fireEvent.change(screen.getByLabelText('Description'), {target: {value: 'Added description'}})
+        fireEvent.click(screen.getByRole('button', {name: 'Save'}))
+        // Then the updated task is saved with new details and the version it was loaded at
+        expect(onSave).toHaveBeenCalledWith(expect.objectContaining({
+            title: 'New title',
+            description: 'Added description',
+            version: 0
+        }))
+    });
+    it('should show an empty form in create mode', () => {
+        // Given there is no existing task and the new task should start in Review
+        // When the task modal is displayed
+        render(<TaskModal initialStatus="review" onClose={() => {
+        }} onSave={() => {
+        }}/>)
+        // Then it shows the Add task heading, no Delete button, and the status is pre-selected
+        expect(screen.getByRole('heading', {name: 'Add task'})).toBeInTheDocument()
+        expect(screen.queryByRole('button', {name: 'Delete task'})).not.toBeInTheDocument()
+        expect(screen.getByLabelText('Status')).toHaveValue('review')
+    });
 });
