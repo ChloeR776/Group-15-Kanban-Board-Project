@@ -117,3 +117,8 @@
 	outline: 3px solid #2563eb;
 	outline-offset: 2px;
 }
+
+.login-hint {
+	color: var(--text);
+	font-size: 15px;
+}
