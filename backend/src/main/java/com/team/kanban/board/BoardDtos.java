@@ -8,6 +8,10 @@ public final class BoardDtos {
 	public record BoardSummary(Long id, String name, BoardRole role) {
 	}
 
+	// Body sent by the frontend when creating a board
+	public record CreateBoardRequest(String name) {
+	}
+
 	public record BoardDetails(
 			Long id,
 			String name,
