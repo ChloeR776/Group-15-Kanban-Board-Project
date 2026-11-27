@@ -10,6 +10,7 @@ import {
 	getMembers,
 	hasRoleAtLeast,
 	removeMember,
+	renameBoard,
 	ROLE_LABELS,
 	transferOwnership,
 	type BoardDetails,
@@ -30,6 +31,8 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const [members, setMembers] = useState<BoardMember[]>([]);
 	const [newMemberEmail, setNewMemberEmail] = useState("");
+	// The name typed into the rename box, starting as the current name
+	const [boardName, setBoardName] = useState(board.name);
 	const [transferTargetId, setTransferTargetId] = useState("");
 	const [statusMessage, setStatusMessage] = useState<string | null>(null);
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -68,6 +71,18 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 		} finally {
 			setBusy(false);
 		}
+	}
+
+	// Saves the new board name, then reloads the board so the header updates
+	function handleRename(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+
+		runAction(async () => {
+			const renamed = await renameBoard(board.id, boardName);
+			setBoardName(renamed.name);
+			onBoardChanged();
+			return `The board is now called ${renamed.name}.`;
+		});
 	}
 
 	function handleAddMember(event: FormEvent<HTMLFormElement>) {
@@ -169,6 +184,25 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 						</>
 					)}
 				</p>
+
+				{/* Owners and Admins can rename the board */}
+				{canManageMembers && (
+					<form className="board-settings-add" onSubmit={handleRename}>
+						<label htmlFor="board-name">Board name</label>
+						<div className="board-settings-row">
+							<input
+								id="board-name"
+								autoComplete="off"
+								required
+								value={boardName}
+								onChange={(event) => setBoardName(event.target.value)}
+							/>
+							<button type="submit" className="board-settings-button" disabled={busy}>
+								Rename
+							</button>
+						</div>
+					</form>
+				)}
 
 				<section aria-labelledby="board-members-title">
 					<h3 id="board-members-title">Members ({members.length})</h3>

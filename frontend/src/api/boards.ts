@@ -101,6 +101,14 @@ export function createBoard(name: string): Promise<BoardSummary> {
 	});
 }
 
+// Renames a board; only Owners and Admins are allowed
+export function renameBoard(boardId: number, name: string): Promise<BoardSummary> {
+	return request(`/boards/${boardId}`, {
+		method: "PATCH",
+		body: JSON.stringify({ name }),
+	});
+}
+
 // Deletes a board with its tasks and members; only the Owner is allowed
 export function deleteBoard(boardId: number): Promise<void> {
 	return request(`/boards/${boardId}`, { method: "DELETE" });
