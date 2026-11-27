@@ -19,7 +19,6 @@ import java.util.Objects;
 public class TaskService {
 
     private static final String DEFAULT_STATUS = "to-do";
-    private static final int MAX_TITLE_LENGTH = 50;
 
     @Inject
     BoardAccess boardAccess;
@@ -32,7 +31,6 @@ public class TaskService {
     @Transactional
     public Task createTask(Long boardId, CreateTaskRequest taskRequest) {
         boardAccess.require(boardId, BoardRole.DEVELOPER);
-        validateTitle(taskRequest.title());
         Task createdTask = new Task();
         createdTask.boardId = boardId;
         applyFields(createdTask, taskRequest);
@@ -47,7 +45,6 @@ public class TaskService {
     public Task updateTask(Long boardId, Long taskId, UpdateTaskRequest taskRequest) {
         Task taskToUpdate = getTaskOnBoard(boardId, taskId);
         checkVersion(taskToUpdate,taskRequest);
-        validateTitle(taskRequest.title());
         return applyFields(taskToUpdate, taskRequest);
     }
 
@@ -81,12 +78,6 @@ public class TaskService {
     private void checkVersion(Task task, UpdateTaskRequest taskRequest) {
         if (!Objects.equals(task.version, taskRequest.version())) {
             throw ApiError.of(Response.Status.CONFLICT, "This task has been updated while you were editing. Please refresh and try again.");
-        }
-    }
-
-    private void validateTitle(String title) {
-        if (title == null || title.isBlank() || title.length() > MAX_TITLE_LENGTH) {
-            throw ApiError.of(Response.Status.BAD_REQUEST, "Task requires a valid Title.");
         }
     }
 }
