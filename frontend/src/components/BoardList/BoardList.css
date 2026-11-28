@@ -23,6 +23,7 @@
 
 .board-list-card {
 	width: 100%;
+	box-sizing: border-box;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -49,6 +50,90 @@
 .board-list-name {
 	color: var(--text-heading);
 	font-weight: 600;
+}
+
+/* Space between the "+ New board" card and the board list */
+.board-list-new {
+	margin-bottom: 12px;
+}
+
+/* Inline name box shown after clicking "+ New board" */
+.board-list-create,
+.board-list-create:hover {
+	cursor: default;
+	background-color: var(--column);
+}
+
+.board-list-create input {
+	flex: 1;
+	font: inherit;
+	padding: 8px 10px;
+	color: var(--text);
+	background-color: var(--bg-input);
+	border: 1px solid var(--border-input);
+	border-radius: 6px;
+}
+
+.board-list-create button {
+	font: inherit;
+	font-weight: 600;
+	padding: 8px 14px;
+	color: var(--text);
+	background-color: var(--button-bg);
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	cursor: pointer;
+}
+
+.board-list-create button:hover {
+	background-color: var(--button-bg2);
+}
+
+.board-list-create :focus-visible {
+	outline: 3px solid var(--primary);
+	outline-offset: 2px;
+}
+
+/* Rename (pencil) and delete (bin) icons sit inside the board card, after the role badge */
+.board-list-row {
+	position: relative;
+}
+
+.board-list-card-owned {
+	padding-right: 96px;
+}
+
+.board-list-actions {
+	position: absolute;
+	top: 50%;
+	right: 14px;
+	transform: translateY(-50%);
+	display: flex;
+	gap: 2px;
+}
+
+.board-list-icon {
+	display: flex;
+	padding: 6px;
+	color: var(--text-muted);
+	background: none;
+	border: none;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.board-list-icon:hover {
+	color: var(--text-heading);
+	background-color: var(--button-bg2);
+}
+
+.board-list-icon-danger:hover {
+	color: var(--danger);
+}
+
+.board-list-icon:focus-visible {
+	outline: 3px solid var(--primary);
+	outline-offset: 2px;
 }
 
 .board-list-empty {
