@@ -5,9 +5,12 @@ import {
 	assignableRoles,
 	canRemoveMember,
 	changeMemberRole,
+	confirmDeleteBoard,
+	deleteBoard,
 	getMembers,
 	hasRoleAtLeast,
 	removeMember,
+	renameBoard,
 	ROLE_LABELS,
 	transferOwnership,
 	type BoardDetails,
@@ -28,6 +31,8 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const [members, setMembers] = useState<BoardMember[]>([]);
 	const [newMemberEmail, setNewMemberEmail] = useState("");
+	// The name typed into the rename box, starting as the current name
+	const [boardName, setBoardName] = useState(board.name);
 	const [transferTargetId, setTransferTargetId] = useState("");
 	const [statusMessage, setStatusMessage] = useState<string | null>(null);
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -66,6 +71,18 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 		} finally {
 			setBusy(false);
 		}
+	}
+
+	// Saves the new board name, then reloads the board so the header updates
+	function handleRename(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+
+		runAction(async () => {
+			const renamed = await renameBoard(board.id, boardName);
+			setBoardName(renamed.name);
+			onBoardChanged();
+			return `The board is now called ${renamed.name}.`;
+		});
 	}
 
 	function handleAddMember(event: FormEvent<HTMLFormElement>) {
@@ -115,6 +132,19 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 		});
 	}
 
+	// Confirms, deletes the board, then sends the Owner back to their board list
+	function handleDeleteBoard() {
+		if (!confirmDeleteBoard(board.name)) {
+			return;
+		}
+
+		runAction(async () => {
+			await deleteBoard(board.id);
+			onLeftBoard();
+			return "The board was deleted.";
+		});
+	}
+
 	function handleTransferOwnership(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 		const newOwner = members.find((member) => member.userId === Number(transferTargetId));
@@ -154,6 +184,25 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 						</>
 					)}
 				</p>
+
+				{/* Owners and Admins can rename the board */}
+				{canManageMembers && (
+					<form className="board-settings-add" onSubmit={handleRename}>
+						<label htmlFor="board-name">Board name</label>
+						<div className="board-settings-row">
+							<input
+								id="board-name"
+								autoComplete="off"
+								required
+								value={boardName}
+								onChange={(event) => setBoardName(event.target.value)}
+							/>
+							<button type="submit" className="board-settings-button" disabled={busy}>
+								Rename
+							</button>
+						</div>
+					</form>
+				)}
 
 				<section aria-labelledby="board-members-title">
 					<h3 id="board-members-title">Members ({members.length})</h3>
@@ -231,6 +280,18 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 												onClick={handleLeave}
 											>
 												Leave board
+											</button>
+										)}
+
+										{/* Only the Owner sees this, in their own row where non-owners see "Leave board" */}
+										{isMe && isOwner && (
+											<button
+												type="button"
+												className="board-settings-button board-settings-danger"
+												disabled={busy}
+												onClick={handleDeleteBoard}
+											>
+												Delete board
 											</button>
 										)}
 									</div>

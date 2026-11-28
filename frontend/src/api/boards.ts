@@ -93,6 +93,32 @@ export function getBoards(): Promise<BoardSummary[]> {
 	return request("/boards");
 }
 
+// Creates a board; the backend makes the current user its Owner
+export function createBoard(name: string): Promise<BoardSummary> {
+	return request("/boards", {
+		method: "POST",
+		body: JSON.stringify({ name }),
+	});
+}
+
+// Renames a board; only Owners and Admins are allowed
+export function renameBoard(boardId: number, name: string): Promise<BoardSummary> {
+	return request(`/boards/${boardId}`, {
+		method: "PATCH",
+		body: JSON.stringify({ name }),
+	});
+}
+
+// Deletes a board with its tasks and members; only the Owner is allowed
+export function deleteBoard(boardId: number): Promise<void> {
+	return request(`/boards/${boardId}`, { method: "DELETE" });
+}
+
+// Asks the user to confirm deleting a board; shared by the board list and Board settings
+export function confirmDeleteBoard(boardName: string): boolean {
+	return window.confirm(`Delete ${boardName}? This permanently removes all its tasks and members.`);
+}
+
 export function getBoard(boardId: number): Promise<BoardDetails> {
 	return request(`/boards/${boardId}`);
 }
