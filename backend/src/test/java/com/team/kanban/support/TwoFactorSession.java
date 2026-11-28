@@ -36,6 +36,7 @@ public final class TwoFactorSession {
 		return given()
 				.cookie("token", token)
 				.contentType(ContentType.JSON)
+				.body(Map.of("password", TestSession.NEW_PASSWORD))
 				.when().post("/api/authentication/two-factor/setup")
 				.then().statusCode(200)
 				.extract().path("secret");

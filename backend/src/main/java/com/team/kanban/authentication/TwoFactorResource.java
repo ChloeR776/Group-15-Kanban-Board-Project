@@ -4,6 +4,7 @@ import com.team.kanban.common.ApiError;
 import com.team.kanban.user.User;
 import io.quarkus.elytron.security.common.BcryptUtil;
 import jakarta.inject.Inject;
+import jakarta.persistence.LockModeType;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
@@ -30,11 +31,12 @@ public class TwoFactorResource {
 	@POST
 	@Path("/setup")
 	@Transactional
-	public Map<String, String> setUp() {
+	public Map<String, String> setUp(SetUpTwoFactorRequest request) {
 		User user = signedInUser();
 		if (user.totpEnabled) {
 			throw ApiError.of(Status.CONFLICT, "Two-step verification is already on.");
 		}
+		requirePassword(user, request == null ? null : request.password());
 
 		String secret = twoFactorService.newSecret();
 		user.totpSecret = secret;
@@ -75,9 +77,7 @@ public class TwoFactorResource {
 		if (!user.totpEnabled) {
 			throw ApiError.of(Status.CONFLICT, "Two-step verification is already off.");
 		}
-		if (request == null || request.password() == null || !BcryptUtil.matches(request.password(), user.userPassword)) {
-			throw ApiError.of(Status.BAD_REQUEST, "Incorrect password.");
-		}
+		requirePassword(user, request == null ? null : request.password());
 
 		CodeCheck result = twoFactorService.check(user, request.code(), true);
 		if (result != CodeCheck.ACCEPTED) {
@@ -106,10 +106,16 @@ public class TwoFactorResource {
 	}
 
 	private User signedInUser() {
-		User user = User.findById(currentUser.id());
+		User user = User.findById(currentUser.id(), LockModeType.PESSIMISTIC_WRITE);
 		if (user == null) {
 			throw ApiError.of(Status.UNAUTHORIZED, "Please sign in again.");
 		}
 		return user;
+	}
+
+	private static void requirePassword(User user, String password) {
+		if (password == null || !BcryptUtil.matches(password, user.userPassword)) {
+			throw ApiError.of(Status.BAD_REQUEST, "Incorrect password.");
+		}
 	}
 }

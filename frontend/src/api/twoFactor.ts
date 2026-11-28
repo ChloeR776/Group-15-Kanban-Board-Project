@@ -25,8 +25,8 @@ async function post(path: string, body?: object): Promise<Response> {
 	return response;
 }
 
-export async function startTwoFactorSetup(): Promise<TwoFactorSetup> {
-	const response = await post("/setup");
+export async function startTwoFactorSetup(password: string): Promise<TwoFactorSetup> {
+	const response = await post("/setup", { password });
 	return response.json();
 }
 
