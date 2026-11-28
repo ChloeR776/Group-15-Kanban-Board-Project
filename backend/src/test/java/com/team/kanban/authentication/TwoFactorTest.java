@@ -8,14 +8,24 @@ import io.restassured.http.ContentType;
 import io.restassured.response.ValidatableResponse;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.anyOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.startsWith;
 
 @QuarkusTest
@@ -55,16 +65,31 @@ class TwoFactorTest {
 				.extract().cookie("token");
 	}
 
+	private static ValidatableResponse setUp(String token, String password) {
+		return given()
+				.cookie("token", token)
+				.contentType(ContentType.JSON)
+				.body(Map.of("password", password))
+				.when().post("/api/authentication/two-factor/setup")
+				.then();
+	}
+
 	@Test
 	void setupReturnsSecretAndQrCode() {
-		given()
-				.cookie("token", TestSession.signUp(TestSession.newEmail()))
-				.contentType(ContentType.JSON)
-				.when().post("/api/authentication/two-factor/setup")
-				.then()
+		setUp(TestSession.signUp(TestSession.newEmail()), TestSession.NEW_PASSWORD)
 				.statusCode(200)
 				.body("secret", notNullValue())
 				.body("qrCode", startsWith("data:image/png;base64,"));
+	}
+
+	@Test
+	void setupNeedsCorrectPassword() {
+		String token = TestSession.signUp(TestSession.newEmail());
+
+		setUp(token, "Wr0ng!Pass")
+				.statusCode(400)
+				.body("secret", nullValue());
+		enable(token, "123456").statusCode(400);
 	}
 
 	@Test
@@ -107,11 +132,7 @@ class TwoFactorTest {
 	void setupWhenAlreadyEnabledConflicts() {
 		EnabledAccount account = TwoFactorSession.newAccountWithTwoFactor();
 
-		given()
-				.cookie("token", signIn(account))
-				.contentType(ContentType.JSON)
-				.when().post("/api/authentication/two-factor/setup")
-				.then().statusCode(409);
+		setUp(signIn(account), TestSession.NEW_PASSWORD).statusCode(409);
 	}
 
 	@Test
@@ -182,6 +203,31 @@ class TwoFactorTest {
 			submitLoginCode(pendingLogin, wrongCode).statusCode(400);
 		}
 		submitLoginCode(pendingLogin, wrongCode).statusCode(429);
+		submitLoginCode(pendingLogin, TwoFactorSession.codeFor(account.secret(), 1)).statusCode(429);
+	}
+
+	@Test
+	void simultaneousWrongCodesStillLock() throws Exception {
+		EnabledAccount account = TwoFactorSession.newAccountWithTwoFactor();
+		String pendingLogin = TwoFactorSession.startLogin(account.email());
+		String wrongCode = TwoFactorSession.wrongCodeFor(account.secret());
+		int guesses = TwoFactorService.MAX_FAILED_ATTEMPTS * 4;
+
+		ExecutorService guessers = Executors.newFixedThreadPool(guesses);
+		CountDownLatch startTogether = new CountDownLatch(1);
+		List<Future<Integer>> statuses = new ArrayList<>();
+		for (int guess = 0; guess < guesses; guess++) {
+			statuses.add(guessers.submit(() -> {
+				startTogether.await();
+				return submitLoginCode(pendingLogin, wrongCode).extract().statusCode();
+			}));
+		}
+		startTogether.countDown();
+		for (Future<Integer> status : statuses) {
+			assertThat(status.get(30, TimeUnit.SECONDS), anyOf(equalTo(400), equalTo(429)));
+		}
+		guessers.shutdown();
+
 		submitLoginCode(pendingLogin, TwoFactorSession.codeFor(account.secret(), 1)).statusCode(429);
 	}
 

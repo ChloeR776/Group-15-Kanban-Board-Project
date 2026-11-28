@@ -9,6 +9,7 @@ import io.smallrye.jwt.auth.principal.ParseException;
 import io.smallrye.jwt.build.Jwt;
 import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
+import jakarta.persistence.LockModeType;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.*;
@@ -144,7 +145,7 @@ public class AuthenticationResource {
             JsonWebToken pendingLogin = jwtParser.parse(pendingLoginToken);
             if (!pendingLogin.getGroups().contains(PENDING_LOGIN_GROUP))
                 return null;
-            return User.findById(Long.valueOf(pendingLogin.getSubject()));
+            return User.findById(Long.valueOf(pendingLogin.getSubject()), LockModeType.PESSIMISTIC_WRITE);
         } catch (ParseException e) {
             return null;
         }

@@ -13,9 +13,15 @@ vi.mock("../../api/twoFactor.ts", async (importOriginal) => ({
 
 const setup = { secret: "ABCDEFGHIJKLMNOP", qrCode: "data:image/png;base64,AAAA" };
 
+function confirmPassword(password: string) {
+	fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
+	fireEvent.change(screen.getByLabelText("Password"), { target: { value: password } });
+	fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+}
+
 async function openSetup() {
 	vi.mocked(startTwoFactorSetup).mockResolvedValue(setup);
-	fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
+	confirmPassword("Str0ng!Pass");
 	await screen.findByAltText("QR code for setting up your authenticator app");
 }
 
@@ -25,6 +31,17 @@ describe("TwoFactorSettings", () => {
 		await openSetup();
 
 		expect(screen.getByText("ABCD EFGH IJKL MNOP")).toBeInTheDocument();
+		expect(startTwoFactorSetup).toHaveBeenCalledWith("Str0ng!Pass");
+	});
+
+	it("wrongPasswordStopsSetup", async () => {
+		vi.mocked(startTwoFactorSetup).mockRejectedValue(new TwoFactorError("Incorrect password."));
+
+		render(<TwoFactorSettings enabled={false} onChange={vi.fn()} />);
+		confirmPassword("Wr0ng!Pass");
+
+		expect(await screen.findByText("Incorrect password.")).toBeInTheDocument();
+		expect(screen.queryByAltText("QR code for setting up your authenticator app")).not.toBeInTheDocument();
 	});
 
 	it("correctCodeShowsBackupCodes", async () => {

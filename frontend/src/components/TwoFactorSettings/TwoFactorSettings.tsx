@@ -13,7 +13,7 @@ type TwoFactorSettingsProps = {
 	onChange: (enabled: boolean) => void;
 };
 
-type Stage = "overview" | "scanning" | "savingBackupCodes" | "turningOff";
+type Stage = "overview" | "confirmingPassword" | "scanning" | "savingBackupCodes" | "turningOff";
 
 function messageFor(err: unknown) {
 	return err instanceof TwoFactorError ? err.message : "Couldn't reach the server. Please try again.";
@@ -40,14 +40,17 @@ function TwoFactorSettings({ enabled, onChange }: TwoFactorSettingsProps) {
 		setError(null);
 	}
 
-	async function beginSetup() {
+	async function beginSetup(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
 		setError(null);
 		setBusy(true);
 		try {
-			setSetup(await startTwoFactorSetup());
+			setSetup(await startTwoFactorSetup(password));
+			setPassword("");
 			setStage("scanning");
 		} catch (err) {
 			setError(messageFor(err));
+			setPassword("");
 		} finally {
 			setBusy(false);
 		}
@@ -118,11 +121,34 @@ function TwoFactorSettings({ enabled, onChange }: TwoFactorSettingsProps) {
 							Turn off
 						</button>
 					) : (
-						<button type="button" className="account-button-primary" onClick={beginSetup} disabled={busy}>
-							{busy ? "Starting…" : "Turn on"}
+						<button type="button" className="account-button-primary" onClick={() => setStage("confirmingPassword")}>
+							Turn on
 						</button>
 					)}
 				</>
+			)}
+
+			{stage === "confirmingPassword" && (
+				<form className="account-form" onSubmit={beginSetup}>
+					<p className="account-hint">Confirm it's you to turn on two-step verification.</p>
+					<label htmlFor="setup-password">Password</label>
+					<PasswordInput
+						id="setup-password"
+						autoComplete="current-password"
+						required
+						value={password}
+						onChange={(event) => setPassword(event.target.value)}
+					/>
+					{errorMessage}
+					<div className="account-actions">
+						<button type="submit" className="account-button-primary" disabled={busy}>
+							{busy ? "Checking…" : "Continue"}
+						</button>
+						<button type="button" className="account-button-secondary" onClick={backToOverview}>
+							Cancel
+						</button>
+					</div>
+				</form>
 			)}
 
 			{stage === "scanning" && setup && (
