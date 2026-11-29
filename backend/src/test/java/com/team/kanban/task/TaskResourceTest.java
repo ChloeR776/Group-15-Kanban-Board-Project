@@ -118,6 +118,20 @@ class TaskResourceTest {
                 .body("status", equalTo("to-do"));
     }
 
+    @Test
+    void assigningNonBoardMemberIsRejected() {
+        as(TestSession.ADMIN_EMAIL)
+                .when().delete(MEMBERS + "/" + TestSession.GUEST_ID)
+                .then()
+                .statusCode(204);
+
+        as(TestSession.DEVELOPER_EMAIL)
+                .body(Map.of("title", "New Task", "assigneeId", TestSession.GUEST_ID))
+                .when().post(TASKS)
+                .then()
+                .statusCode(400);
+    }
+
     // PUT Tests
 
     @Test
