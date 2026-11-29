@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 public final class SecretChecker {
-    private static final List<Pattern> SECRET_PATTERN = List.of(
+    private static final List<Pattern> SECRET_PATTERNS = List.of(
             // AI providers
             Pattern.compile("\\bsk-ant-[0-9a-zA-Z_-]{20,}"),           // Anthropic (Claude)
             Pattern.compile("\\bsk-(proj-)?[0-9a-zA-Z_-]{20,}"),       // OpenAI (ChatGPT)
@@ -26,6 +26,6 @@ public final class SecretChecker {
         if (text == null) {
             return false;
         }
-        return SECRET_PATTERN.stream().anyMatch(pattern -> pattern.matcher(text).find());
+        return SECRET_PATTERNS.stream().anyMatch(pattern -> pattern.matcher(text).find());
     }
 }

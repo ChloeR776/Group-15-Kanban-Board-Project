@@ -12,7 +12,7 @@ import java.lang.annotation.Target;
 @Target({ElementType.FIELD, ElementType.PARAMETER})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface NoSecrets {
-    String message() default "A potential secret has been detected. Don't store secrets in tasks. Instead, refer to them by name and store them in your .env file.";
+    String message() default "Potential secret detected. Don't store secrets in tasks. Keep them in your .env file instead.";
 
     Class<?>[] groups() default {};
 
