@@ -136,8 +136,7 @@ function TaskModal({task, initialStatus, onClose, onSave, onDelete, error, onDis
                         <button type="button" className="task-modal-delete" onClick={onDelete}>Delete task</button>}
                     <div className="task-modal-actions">
                         <button type="button" onClick={onClose}>Cancel</button>
-                        <button type="submit" className="task-modal-save"
-                                disabled={isSaving}> {isSaving ? 'Saving…' : 'Save'} </button>
+                        <button type="submit" className="task-modal-save" disabled={isSaving}>Save</button>
                     </div>
                 </footer>
             </form>
