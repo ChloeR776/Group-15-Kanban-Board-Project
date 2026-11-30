@@ -2,7 +2,6 @@ package com.team.kanban.email;
 
 import com.team.kanban.authentication.CurrentUser;
 import com.team.kanban.user.User;
-import com.team.kanban.email.EmailService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.Response;
