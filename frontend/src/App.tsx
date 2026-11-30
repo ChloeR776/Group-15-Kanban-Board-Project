@@ -5,18 +5,50 @@ import BoardPage from "./components/BoardPage/BoardPage.tsx";
 import LoginPage from "./components/Login/LoginPage.tsx";
 import SignUpPage from "./components/SignUp/SignUpPage.tsx";
 import { getCurrentUser, logout, type User } from "./api/authentication.ts";
+import { acceptInvitation } from "./api/boards.ts";
+import { ApiError } from "./api/boards.ts";
 
 function App() {
 	const [user, setUser] = useState<User | null>(null);
 	const [checkingSession, setCheckingSession] = useState(true);
 	const [selectedBoardId, setSelectedBoardId] = useState<number | null>(null);
 	const [showingSignUp, setShowingSignUp] = useState(false);
+	const [inviteMessage, setInviteMessage] = useState<string | null>(null);
+	const [boardListKey, setBoardListKey] = useState(0);
 
 	useEffect(() => {
 		getCurrentUser()
 			.then(setUser)
 			.finally(() => setCheckingSession(false));
 	}, []);
+
+	useEffect(() => {
+		const match = window.location.pathname.match(/^\/invite\/([^/]+)$/);
+		if (match) {
+			sessionStorage.setItem("pendingInvite", match[1]);
+			window.history.replaceState(null, "", "/");
+		}
+	}, []);
+
+	useEffect(() => {
+		if (!user) return;
+		const token = sessionStorage.getItem("pendingInvite");
+		if (!token) return;
+		sessionStorage.removeItem("pendingInvite");
+
+		acceptInvitation(token)
+			.then(() => {
+				setInviteMessage("Invitation accepted. You've been added to the board.");
+				setBoardListKey((k) => k + 1);
+			})
+			.catch((err) => {
+				if (err instanceof ApiError && err.status === 403) {
+					setInviteMessage("This invitation was sent to a different email address. Log in with that account.");
+				} else {
+					setInviteMessage("This invitation is invalid, expired or already used.");
+				}
+			});
+	}, [user]);
 
 	async function handleLogout() {
 		await logout();

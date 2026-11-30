@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import {useCallback, useEffect, useRef, useState, type FormEvent, type SyntheticEvent} from "react";
 import {
 	addMember,
 	ApiError,
@@ -15,7 +15,7 @@ import {
 	transferOwnership,
 	type BoardDetails,
 	type BoardMember,
-	type BoardRole,
+	type BoardRole, inviteMember,
 } from "../../api/boards.ts";
 import "./BoardSettings.css";
 
@@ -30,6 +30,7 @@ type BoardSettingsProps = {
 function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBoard }: BoardSettingsProps) {
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const [members, setMembers] = useState<BoardMember[]>([]);
+	const [inviteEmail, setInviteEmail] = useState("");
 	const [newMemberEmail, setNewMemberEmail] = useState("");
 	// The name typed into the rename box, starting as the current name
 	const [boardName, setBoardName] = useState(board.name);
@@ -97,6 +98,20 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 			setNewMemberEmail("");
 			await loadMembers();
 			return `${member.username} was added as a Guest.`;
+		});
+	}
+
+	function handleInvite(event: SyntheticEvent<HTMLFormElement>) {   // new
+		event.preventDefault();
+		const email = inviteEmail.trim();
+		if (!email) {
+			return;
+		}
+
+		runAction(async () => {
+			await inviteMember(board.id, email);
+			setInviteEmail("");
+			return `Invitation sent to ${email}.`;
 		});
 	}
 
@@ -208,22 +223,40 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 					<h3 id="board-members-title">Members ({members.length})</h3>
 
 					{canManageMembers && (
-						<form className="board-settings-add" onSubmit={handleAddMember}>
-							<label htmlFor="new-member-email">Add a member by email</label>
-							<div className="board-settings-row">
-								<input
-									id="new-member-email"
-									type="email"
-									autoComplete="off"
-									required
-									value={newMemberEmail}
-									onChange={(event) => setNewMemberEmail(event.target.value)}
-								/>
-								<button type="submit" className="board-settings-button" disabled={busy}>
-									Add
-								</button>
-							</div>
-						</form>
+						<>
+						{/*<form className="board-settings-add" onSubmit={handleAddMember}>*/}
+						{/*	<label htmlFor="new-member-email">Add a member by email</label>*/}
+						{/*	<div className="board-settings-row">*/}
+						{/*		<input*/}
+						{/*			id="new-member-email"*/}
+						{/*			type="email"*/}
+						{/*			autoComplete="off"*/}
+						{/*			required*/}
+						{/*			value={newMemberEmail}*/}
+						{/*			onChange={(event) => setNewMemberEmail(event.target.value)}*/}
+						{/*		/>*/}
+						{/*		<button type="submit" className="board-settings-button" disabled={busy}>*/}
+						{/*			Add*/}
+						{/*		</button>*/}
+						{/*	</div>*/}
+						{/*</form>*/}
+						<form className="board-settings-add" onSubmit={handleInvite}>
+					<label htmlFor="invite-email">Invite by email</label>
+					<div className="board-settings-row">
+						<input
+							id="invite-email"
+							type="email"
+							autoComplete="off"
+							required
+							value={inviteEmail}
+							onChange={(event) => setInviteEmail(event.target.value)}
+						/>
+						<button type="submit" className="board-settings-button" disabled={busy}>
+							Send invite
+						</button>
+					</div>
+				</form>
+				</>
 					)}
 
 					<ul className="board-members">
