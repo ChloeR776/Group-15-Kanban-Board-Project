@@ -1,6 +1,5 @@
 import {useCallback, useEffect, useRef, useState, type FormEvent, type SyntheticEvent} from "react";
 import {
-	addMember,
 	ApiError,
 	assignableRoles,
 	canRemoveMember,
@@ -28,7 +27,6 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const [members, setMembers] = useState<BoardMember[]>([]);
 	const [inviteEmail, setInviteEmail] = useState("");
-	const [newMemberEmail, setNewMemberEmail] = useState("");
 	const [transferTargetId, setTransferTargetId] = useState("");
 	const [statusMessage, setStatusMessage] = useState<string | null>(null);
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -68,22 +66,6 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 			setBusy(false);
 		}
 	}
-
-	function handleAddMember(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault();
-		const email = newMemberEmail.trim();
-		if (!email) {
-			return;
-		}
-
-		runAction(async () => {
-			const member = await addMember(board.id, email);
-			setNewMemberEmail("");
-			await loadMembers();
-			return `${member.username} was added as a Guest.`;
-		});
-	}
-
 	function handleInvite(event: SyntheticEvent<HTMLFormElement>) {   // new
 		event.preventDefault();
 		const email = inviteEmail.trim();
@@ -174,23 +156,6 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 					<h3 id="board-members-title">Members ({members.length})</h3>
 
 					{canManageMembers && (
-						<>
-						{/*<form className="board-settings-add" onSubmit={handleAddMember}>*/}
-						{/*	<label htmlFor="new-member-email">Add a member by email</label>*/}
-						{/*	<div className="board-settings-row">*/}
-						{/*		<input*/}
-						{/*			id="new-member-email"*/}
-						{/*			type="email"*/}
-						{/*			autoComplete="off"*/}
-						{/*			required*/}
-						{/*			value={newMemberEmail}*/}
-						{/*			onChange={(event) => setNewMemberEmail(event.target.value)}*/}
-						{/*		/>*/}
-						{/*		<button type="submit" className="board-settings-button" disabled={busy}>*/}
-						{/*			Add*/}
-						{/*		</button>*/}
-						{/*	</div>*/}
-						{/*</form>*/}
 						<form className="board-settings-add" onSubmit={handleInvite}>
 					<label htmlFor="invite-email">Invite by email</label>
 					<div className="board-settings-row">
@@ -207,7 +172,6 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 						</button>
 					</div>
 				</form>
-				</>
 					)}
 
 					<ul className="board-members">
