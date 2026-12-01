@@ -10,6 +10,3 @@ CREATE TABLE Email_Invitation (
                                   FOREIGN KEY (boardId)   REFERENCES Board(boardId) ON DELETE CASCADE,
                                   FOREIGN KEY (invitedBy) REFERENCES Users(userId)
                                 );
-
-ALTER TABLE Users
-    ADD COLUMN emailNotifications BOOLEAN NOT NULL DEFAULT TRUE;
