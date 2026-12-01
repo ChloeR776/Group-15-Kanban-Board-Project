@@ -1,16 +1,12 @@
 import {useCallback, useEffect, useRef, useState, type FormEvent, type SyntheticEvent} from "react";
 import {
-	addMember,
 	ApiError,
 	assignableRoles,
 	canRemoveMember,
 	changeMemberRole,
-	confirmDeleteBoard,
-	deleteBoard,
 	getMembers,
 	hasRoleAtLeast,
 	removeMember,
-	renameBoard,
 	ROLE_LABELS,
 	transferOwnership,
 	type BoardDetails,
@@ -31,9 +27,6 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const [members, setMembers] = useState<BoardMember[]>([]);
 	const [inviteEmail, setInviteEmail] = useState("");
-	const [newMemberEmail, setNewMemberEmail] = useState("");
-	// The name typed into the rename box, starting as the current name
-	const [boardName, setBoardName] = useState(board.name);
 	const [transferTargetId, setTransferTargetId] = useState("");
 	const [statusMessage, setStatusMessage] = useState<string | null>(null);
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -73,34 +66,6 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 			setBusy(false);
 		}
 	}
-
-	// Saves the new board name, then reloads the board so the header updates
-	function handleRename(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault();
-
-		runAction(async () => {
-			const renamed = await renameBoard(board.id, boardName);
-			setBoardName(renamed.name);
-			onBoardChanged();
-			return `The board is now called ${renamed.name}.`;
-		});
-	}
-
-	function handleAddMember(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault();
-		const email = newMemberEmail.trim();
-		if (!email) {
-			return;
-		}
-
-		runAction(async () => {
-			const member = await addMember(board.id, email);
-			setNewMemberEmail("");
-			await loadMembers();
-			return `${member.username} was added as a Guest.`;
-		});
-	}
-
 	function handleInvite(event: SyntheticEvent<HTMLFormElement>) {   // new
 		event.preventDefault();
 		const email = inviteEmail.trim();
@@ -147,19 +112,6 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 		});
 	}
 
-	// Confirms, deletes the board, then sends the Owner back to their board list
-	function handleDeleteBoard() {
-		if (!confirmDeleteBoard(board.name)) {
-			return;
-		}
-
-		runAction(async () => {
-			await deleteBoard(board.id);
-			onLeftBoard();
-			return "The board was deleted.";
-		});
-	}
-
 	function handleTransferOwnership(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 		const newOwner = members.find((member) => member.userId === Number(transferTargetId));
@@ -200,46 +152,10 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 					)}
 				</p>
 
-				{/* Owners and Admins can rename the board */}
-				{canManageMembers && (
-					<form className="board-settings-add" onSubmit={handleRename}>
-						<label htmlFor="board-name">Board name</label>
-						<div className="board-settings-row">
-							<input
-								id="board-name"
-								autoComplete="off"
-								required
-								value={boardName}
-								onChange={(event) => setBoardName(event.target.value)}
-							/>
-							<button type="submit" className="board-settings-button" disabled={busy}>
-								Rename
-							</button>
-						</div>
-					</form>
-				)}
-
 				<section aria-labelledby="board-members-title">
 					<h3 id="board-members-title">Members ({members.length})</h3>
 
 					{canManageMembers && (
-						<>
-						{/*<form className="board-settings-add" onSubmit={handleAddMember}>*/}
-						{/*	<label htmlFor="new-member-email">Add a member by email</label>*/}
-						{/*	<div className="board-settings-row">*/}
-						{/*		<input*/}
-						{/*			id="new-member-email"*/}
-						{/*			type="email"*/}
-						{/*			autoComplete="off"*/}
-						{/*			required*/}
-						{/*			value={newMemberEmail}*/}
-						{/*			onChange={(event) => setNewMemberEmail(event.target.value)}*/}
-						{/*		/>*/}
-						{/*		<button type="submit" className="board-settings-button" disabled={busy}>*/}
-						{/*			Add*/}
-						{/*		</button>*/}
-						{/*	</div>*/}
-						{/*</form>*/}
 						<form className="board-settings-add" onSubmit={handleInvite}>
 					<label htmlFor="invite-email">Invite by email</label>
 					<div className="board-settings-row">
@@ -256,7 +172,6 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 						</button>
 					</div>
 				</form>
-				</>
 					)}
 
 					<ul className="board-members">
@@ -313,18 +228,6 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 												onClick={handleLeave}
 											>
 												Leave board
-											</button>
-										)}
-
-										{/* Only the Owner sees this, in their own row where non-owners see "Leave board" */}
-										{isMe && isOwner && (
-											<button
-												type="button"
-												className="board-settings-button board-settings-danger"
-												disabled={busy}
-												onClick={handleDeleteBoard}
-											>
-												Delete board
 											</button>
 										)}
 									</div>
