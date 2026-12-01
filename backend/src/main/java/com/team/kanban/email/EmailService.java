@@ -24,7 +24,6 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.HexFormat;
-import java.util.List;
 
 @ApplicationScoped
 public class EmailService {
@@ -41,17 +40,11 @@ public class EmailService {
                         + "Accept the invitation: " + link + "\n\nThis link expires in 7 days.");
     }
 
-    public void sendBoardUpdate(List<String> recipients, String boardName, String summary) {
-        for (String to : recipients) {
-            send(to, "Update on \"" + boardName + "\"", summary + "\n\nOpen board: " + frontendUrl);
-        }
-    }
-
     private void send(String to, String subject, String body) {
         try {
             mailer.send(Mail.withText(to, subject, body));
         } catch (Exception e) {
-            Log.warn("Failed to send email to " + to, e); // never fail the request over email
+            Log.warn("Failed to send email to " + to, e);
         }
     }
 
