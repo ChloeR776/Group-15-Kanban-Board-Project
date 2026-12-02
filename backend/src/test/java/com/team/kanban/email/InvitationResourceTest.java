@@ -33,9 +33,11 @@ class InvitationResourceTest {
         data.member(board, owner, BoardRole.OWNER);
     }
 
-    // ASSUMPTION: subject = user id. Match whatever your login issues.
     private String tokenFor(User user) {
-        return Jwt.issuer("kanban").subject(String.valueOf(user.userId)).sign();
+        return Jwt.issuer("kanban")
+                .subject(String.valueOf(user.userId))
+                .groups("user")
+                .sign();
     }
 
     private ValidatableResponse invite(User as, long boardId, String body) {

@@ -6,7 +6,6 @@ import {
 	changeMemberRole,
 	confirmDeleteBoard,
 	deleteBoard,
-	deleteBoard,
 	getMembers,
 	hasRoleAtLeast,
 	removeMember,
@@ -30,8 +29,6 @@ type BoardSettingsProps = {
 function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBoard }: BoardSettingsProps) {
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const [members, setMembers] = useState<BoardMember[]>([]);
-	const [inviteEmail, setInviteEmail] = useState("");
-	const [newMemberEmail, setNewMemberEmail] = useState("");
 	const [inviteEmail, setInviteEmail] = useState("");
 	// The name typed into the rename box, starting as the current name
 	const [boardName, setBoardName] = useState(board.name);
