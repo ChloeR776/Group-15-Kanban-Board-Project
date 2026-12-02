@@ -101,7 +101,6 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 		});
 	}
 
-
 	function handleRoleChange(member: BoardMember, role: BoardRole) {
 		runAction(async () => {
 			await changeMemberRole(board.id, member.userId, role);
