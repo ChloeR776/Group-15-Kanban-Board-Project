@@ -83,10 +83,8 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
 		throw new ApiError(body?.message ?? `Request failed (${response.status})`, response.status);
 	}
 
-	if (response.status === 204) {
-		return undefined as T;
-	}
-	return response.json();
+	const text = await response.text();
+	return (text ? JSON.parse(text) : undefined) as T;
 }
 
 export function getBoards(): Promise<BoardSummary[]> {
@@ -149,5 +147,18 @@ export function transferOwnership(boardId: number, userId: number): Promise<Boar
 	return request(`/boards/${boardId}/members/transfer-ownership`, {
 		method: "POST",
 		body: JSON.stringify({ userId }),
+	});
+}
+
+export async function inviteMember(boardId: number, email: string): Promise<void> {
+	return request(`/boards/${boardId}/invitations`, {
+		method: "POST",
+		body: JSON.stringify({ email }),
+	});
+}
+
+export async function acceptInvitation(token: string): Promise<void> {
+	return request(`/invitations/${token}/accept`, {
+		method: "POST",
 	});
 }

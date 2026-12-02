@@ -60,7 +60,7 @@ describe("BoardSettings", () => {
 		renderAs("GUEST", 4);
 		await screen.findByText("Members (4)");
 
-		expect(screen.queryByLabelText("Add a member by email")).not.toBeInTheDocument();
+		expect(screen.queryByLabelText("Invite by email")).not.toBeInTheDocument();
 		expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
 		expect(screen.queryByRole("button", { name: /Remove/ })).not.toBeInTheDocument();
 		expect(screen.getByRole("button", { name: "Leave board" })).toBeInTheDocument();
@@ -70,7 +70,7 @@ describe("BoardSettings", () => {
 		renderAs("ADMIN", 2);
 		await screen.findByText("Members (4)");
 
-		expect(screen.getByLabelText("Add a member by email")).toBeInTheDocument();
+		expect(screen.getByLabelText("Invite by email")).toBeInTheDocument();
 		expect(screen.getByLabelText("Role for Developer")).toBeInTheDocument();
 		expect(screen.getByLabelText("Role for Guest")).toBeInTheDocument();
 		expect(screen.queryByLabelText("Role for Test")).not.toBeInTheDocument();
