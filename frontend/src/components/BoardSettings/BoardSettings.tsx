@@ -1,6 +1,5 @@
 import {useCallback, useEffect, useRef, useState, type FormEvent, type SyntheticEvent} from "react";
 import {
-	addMember,
 	ApiError,
 	assignableRoles,
 	canRemoveMember,
@@ -30,10 +29,9 @@ type BoardSettingsProps = {
 function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBoard }: BoardSettingsProps) {
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const [members, setMembers] = useState<BoardMember[]>([]);
-	const [inviteEmail, setInviteEmail] = useState("");
-	const [newMemberEmail, setNewMemberEmail] = useState("");
 	// The name typed into the rename box, starting as the current name
 	const [boardName, setBoardName] = useState(board.name);
+	const [inviteEmail, setInviteEmail] = useState("");
 	const [transferTargetId, setTransferTargetId] = useState("");
 	const [statusMessage, setStatusMessage] = useState<string | null>(null);
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
