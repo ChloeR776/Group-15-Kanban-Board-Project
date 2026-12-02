@@ -15,8 +15,6 @@ function App() {
 	const [checkingSession, setCheckingSession] = useState(true);
 	const [selectedBoardId, setSelectedBoardId] = useState<number | null>(null);
 	const [showingSignUp, setShowingSignUp] = useState(false);
-	const [inviteMessage, setInviteMessage] = useState<string | null>(null);
-	const [boardListKey, setBoardListKey] = useState(0);
 	const [showingAccount, setShowingAccount] = useState(false);
 	const [inviteMessage, setInviteMessage] = useState<string | null>(null);
 	const [boardListKey, setBoardListKey] = useState(0);
