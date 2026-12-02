@@ -1,6 +1,7 @@
 package com.team.kanban.task;
 
 import com.team.kanban.board.BoardAccess;
+import com.team.kanban.board.BoardMember;
 import com.team.kanban.board.BoardRole;
 import com.team.kanban.common.ApiError;
 import com.team.kanban.task.TaskDtos.UpdateTaskRequest;
@@ -31,6 +32,7 @@ public class TaskService {
     @Transactional
     public Task createTask(Long boardId, CreateTaskRequest taskRequest) {
         boardAccess.require(boardId, BoardRole.DEVELOPER);
+        validateAssignee(boardId, taskRequest.assigneeId());
         Task createdTask = new Task();
         createdTask.boardId = boardId;
         applyFields(createdTask, taskRequest);
@@ -44,7 +46,10 @@ public class TaskService {
     @Transactional
     public Task updateTask(Long boardId, Long taskId, UpdateTaskRequest taskRequest) {
         Task taskToUpdate = getTaskOnBoard(boardId, taskId);
-        checkVersion(taskToUpdate,taskRequest);
+        checkVersion(taskToUpdate, taskRequest);
+        if (!Objects.equals(taskToUpdate.assigneeId, taskRequest.assigneeId())){
+            validateAssignee(boardId, taskRequest.assigneeId());
+        }
         return applyFields(taskToUpdate, taskRequest);
     }
 
@@ -78,6 +83,16 @@ public class TaskService {
     private void checkVersion(Task task, UpdateTaskRequest taskRequest) {
         if (!Objects.equals(task.version, taskRequest.version())) {
             throw ApiError.of(Response.Status.CONFLICT, "This task has been updated while you were editing. Please refresh and try again.");
+        }
+    }
+
+    private void validateAssignee(Long boardId, Long assigneeId) {
+        if (assigneeId == null) {
+            return;
+        }
+        if (BoardMember.findMember(boardId, assigneeId).isEmpty()) {
+            throw ApiError.of(Response.Status.BAD_REQUEST, "The assignee must be a member of this board.");
+
         }
     }
 }

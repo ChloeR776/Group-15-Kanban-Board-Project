@@ -14,11 +14,7 @@ import java.util.Map;
 
 import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.withArgs;
-import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.hasItems;
-import static org.hamcrest.Matchers.not;
-import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.*;
 
 @QuarkusTest
 class TaskResourceTest {
@@ -118,6 +114,32 @@ class TaskResourceTest {
                 .body("status", equalTo("to-do"));
     }
 
+    @Test
+    void assigningNonBoardMemberIsRejected() {
+        as(TestSession.ADMIN_EMAIL)
+                .when().delete(MEMBERS + "/" + TestSession.GUEST_ID)
+                .then()
+                .statusCode(204);
+
+        as(TestSession.DEVELOPER_EMAIL)
+                .body(Map.of("title", "New Task", "assigneeId", TestSession.GUEST_ID))
+                .when().post(TASKS)
+                .then()
+                .statusCode(400);
+    }
+
+    @Test
+    void taskWithSecretIsRejected() {
+        String secret = "ghp_" + "a".repeat(36);
+
+        as(TestSession.DEVELOPER_EMAIL)
+                .body(Map.of("title", "Task with secret", "description", secret))
+                .when().post(TASKS)
+                .then()
+                .statusCode(400)
+                .body(not(containsString(secret)));
+    }
+
     // PUT Tests
 
     @Test
@@ -165,25 +187,6 @@ class TaskResourceTest {
                 .statusCode(404);
     }
 
-    private CreatedTask createTask() {
-        Response response = as(TestSession.DEVELOPER_EMAIL)
-                .body(Map.of("title", "New task"))
-                .when().post(TASKS)
-                .then()
-                .statusCode(201)
-                .extract().response();
-        return new CreatedTask(response.path("id"), response.path("version"));
-    }
-
-    private Map<String, Object> updateBody(String title, int version) {
-        return Map.of("title", title, "status", "to-do", "version", version);
-    }
-
-    private RequestSpecification as(String email) {
-        return given()
-                .cookie("token", TestSession.loginAs(email))
-                .contentType(ContentType.JSON);
-    }
 
     // DELETE Tests
 
@@ -215,6 +218,27 @@ class TaskResourceTest {
                 .when().delete(TASKS + "/" + task.id())
                 .then()
                 .statusCode(404);
+    }
+
+
+    private CreatedTask createTask() {
+        Response response = as(TestSession.DEVELOPER_EMAIL)
+                .body(Map.of("title", "New task"))
+                .when().post(TASKS)
+                .then()
+                .statusCode(201)
+                .extract().response();
+        return new CreatedTask(response.path("id"), response.path("version"));
+    }
+
+    private Map<String, Object> updateBody(String title, int version) {
+        return Map.of("title", title, "status", "to-do", "version", version);
+    }
+
+    private RequestSpecification as(String email) {
+        return given()
+                .cookie("token", TestSession.loginAs(email))
+                .contentType(ContentType.JSON);
     }
 
     private record CreatedTask(int id, int version) {
