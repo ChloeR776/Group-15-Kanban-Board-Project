@@ -25,8 +25,4 @@ public class User extends PanacheEntityBase {
     public static User findByEmail(String email) {
         return find("userEmail", email).firstResult();
     }
-
-    public static User findById(int userId) {
-        return find("userId", userId).firstResult();
-    }
 }
