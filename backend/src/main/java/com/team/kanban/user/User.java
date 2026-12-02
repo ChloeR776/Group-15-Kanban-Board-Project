@@ -16,13 +16,8 @@ public class User extends PanacheEntityBase {
     public String totpSecret;
     public boolean totpEnabled;
     public boolean emailVerified;
-    public boolean emailNotifications = true;
 
     public static User findByEmail(String email) {
         return find("userEmail", email).firstResult();
-    }
-
-    public static User findById(int userId) {
-        return find("userId", userId).firstResult();
     }
 }
