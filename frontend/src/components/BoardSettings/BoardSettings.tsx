@@ -4,6 +4,8 @@ import {
 	assignableRoles,
 	canRemoveMember,
 	changeMemberRole,
+	confirmDeleteBoard,
+	deleteBoard,
 	getMembers,
 	hasRoleAtLeast,
 	removeMember,
@@ -28,6 +30,10 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const [members, setMembers] = useState<BoardMember[]>([]);
 	const [inviteEmail, setInviteEmail] = useState("");
+	// The name typed into the rename box, starting as the current name
+	const [boardName, setBoardName] = useState(board.name);
+	const [inviteEmail, setInviteEmail] = useState("");
+	const [newMemberEmail, setNewMemberEmail] = useState("");
 	// The name typed into the rename box, starting as the current name
 	const [boardName, setBoardName] = useState(board.name);
 	const [transferTargetId, setTransferTargetId] = useState("");
@@ -125,6 +131,19 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 			await removeMember(board.id, currentUserId);
 			onLeftBoard();
 			return "You left the board.";
+		});
+	}
+
+	// Confirms, deletes the board, then sends the Owner back to their board list
+	function handleDeleteBoard() {
+		if (!confirmDeleteBoard(board.name)) {
+			return;
+		}
+
+		runAction(async () => {
+			await deleteBoard(board.id);
+			onLeftBoard();
+			return "The board was deleted.";
 		});
 	}
 
@@ -263,6 +282,18 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 												onClick={handleLeave}
 											>
 												Leave board
+											</button>
+										)}
+
+										{/* Only the Owner sees this, in their own row where non-owners see "Leave board" */}
+										{isMe && isOwner && (
+											<button
+												type="button"
+												className="board-settings-button board-settings-danger"
+												disabled={busy}
+												onClick={handleDeleteBoard}
+											>
+												Delete board
 											</button>
 										)}
 									</div>
