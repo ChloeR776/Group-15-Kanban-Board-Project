@@ -1,5 +1,5 @@
 /* Dark mode */
-.dark-mode {
+:root.dark-mode {
     color-scheme: dark;
     --text: #FFFFFF;
     --bg: #02010c;
@@ -50,8 +50,6 @@
     padding-bottom: 2px;
     color: var(--text);
     background-color: var(--button-bg);
-    font-size: 12;
-    font-style: bold;
     border-radius: 10px;
     float: right;
     margin: 10px;
