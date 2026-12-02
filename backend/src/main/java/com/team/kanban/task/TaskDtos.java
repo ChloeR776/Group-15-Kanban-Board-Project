@@ -1,5 +1,6 @@
 package com.team.kanban.task;
 
+import com.team.kanban.task.validation.NoSecrets;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -41,15 +42,16 @@ public final class TaskDtos {
     }
 
     public record UpdateTaskRequest(@NotBlank @Size(max = MAX_TITLE_LENGTH) String title,
-                                    @NotNull @Pattern(regexp = STATUS_VALUES) String status, String description,
-                                    LocalDate dueDate, String context, String aiToolUsed,
+                                    @NotNull @Pattern(regexp = STATUS_VALUES) String status,
+                                    @NoSecrets String description,
+                                    LocalDate dueDate, @NoSecrets String context, String aiToolUsed,
                                     @Pattern(regexp = TYPE_VALUES) String type, Long assigneeId,
                                     Long version) implements TaskFields {
     }
 
     public record CreateTaskRequest(@NotBlank @Size(max = MAX_TITLE_LENGTH) String title,
-                                    @Pattern(regexp = STATUS_VALUES) String status, String description,
-                                    LocalDate dueDate, String context, String aiToolUsed,
+                                    @Pattern(regexp = STATUS_VALUES) String status, @NoSecrets String description,
+                                    LocalDate dueDate, @NoSecrets String context, String aiToolUsed,
                                     @Pattern(regexp = TYPE_VALUES) String type, Long assigneeId) implements TaskFields {
     }
 }

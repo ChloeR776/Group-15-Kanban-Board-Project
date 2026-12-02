@@ -36,14 +36,15 @@
 
 .board-error {
     position: fixed;
-    top: 24px;
+    top: 12px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 1000;
     display: flex;
     align-items: center;
     gap: 12px;
-    max-width: 520px;
+    width: max-content;
+    max-width: min(720px, calc(100vw - 32px));
     padding: 14px 10px 14px 18px;
     border: 1px solid var(--border-input);
     border-left: 5px solid var(--danger);
