@@ -93,7 +93,7 @@ public class EmailService {
     }
 
     @Transactional
-    public void accept(String token, User currentUser) {
+    public Long accept(String token, User currentUser) {
         EmailInvitation inv = EmailInvitation.findByTokenHash(sha256(token)).orElse(null);
         if (inv == null || inv.acceptedAt != null || inv.expiresAt.isBefore(Instant.now()))
             throw new NotFoundException();
@@ -108,5 +108,6 @@ public class EmailService {
             m.persist();
         }
         inv.acceptedAt = Instant.now();
+        return inv.boardId;
     }
 }
