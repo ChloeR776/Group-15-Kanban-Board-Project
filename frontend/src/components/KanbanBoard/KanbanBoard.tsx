@@ -119,7 +119,8 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
                     return (<Column key={column.value} title={column.label}
                                     taskCount={columnTasks.length}>
                         {columnTasks.map(task => <TaskCard key={task.id} onSelect={() => handleEditTask(task.id)}
-                                                           task={task}/>)
+                                                           task={task}
+                                                           assignee={members.find(member => member.userId === task.assigneeId)}/>)
                         }
                     </Column>)
                 })}
