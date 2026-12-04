@@ -3,10 +3,12 @@ import {useEffect, useRef, type SubmitEvent, useState} from "react";
 import './TaskModal.css'
 import {AI_TOOL_OPTIONS, STATUS_OPTIONS, TYPE_OPTIONS} from "../../types/taskOptions.ts";
 import {formatDateLong} from "../../helpers/date.ts";
+import type {BoardMember} from "../../api/boards.ts";
 
 type TaskModalProps = {
     task?: Task;
     initialStatus?: TaskStatus;
+    members?: BoardMember[];
     onClose: () => void;
     onSave: (taskInput: UpdateTaskRequest) => Promise<void>;
     onDelete?: () => void;
@@ -14,7 +16,7 @@ type TaskModalProps = {
     onDismissError?: () => void;
 }
 
-function TaskModal({task, initialStatus, onClose, onSave, onDelete, error, onDismissError}: TaskModalProps) {
+function TaskModal({task, initialStatus, members = [], onClose, onSave, onDelete, error, onDismissError}: TaskModalProps) {
     const modalRef = useRef<HTMLDialogElement>(null);
     const [isSaving, setIsSaving] = useState(false);
 
@@ -97,7 +99,11 @@ function TaskModal({task, initialStatus, onClose, onSave, onDelete, error, onDis
 
                         <label className="task-modal-divider">
                             Hand off to...
-                            <select name="assigneeId"></select>
+                            <select name="assigneeId" defaultValue={task?.assigneeId ?? ''}>
+                                <option value="">Unassigned</option>
+                                {members.map(member =>
+                                    <option key={member.userId} value={member.userId}>{member.username}</option>)}
+                            </select>
                         </label>
 
                         <div className="task-modal-row">
