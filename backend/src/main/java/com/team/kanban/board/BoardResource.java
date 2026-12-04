@@ -141,4 +141,33 @@ public class BoardResource {
 		BoardMember.delete("boardId", boardId);
 		Board.deleteById(boardId);
 	}
+
+	public record LinksRequest(String presentationLink, String demoLink,
+							   String reportLink, String documentationLink) {}
+
+	@PUT
+	@Path("/{boardId}/links")
+	@Consumes(MediaType.APPLICATION_JSON)
+	@Transactional
+	public BoardDetails updateLinks(@PathParam("boardId") Long boardId, LinksRequest req) {
+		BoardMember membership = boardAccess.require(boardId, BoardRole.ADMIN);
+		Board board = Board.findById(boardId);
+		if (board == null) throw new NotFoundException();
+
+		board.presentationLink = clean(req.presentationLink());
+		board.demoLink = clean(req.demoLink());
+		board.reportLink = clean(req.reportLink());
+		board.documentationLink = clean(req.documentationLink());
+
+		return new BoardDetails(board.id, board.name, board.presentationLink, board.demoLink,
+				board.reportLink, board.documentationLink, membership.role);
+	}
+
+	private static String clean(String url) {
+		if (url == null || url.isBlank()) return null;
+		String trimmed = url.trim();
+		if (!trimmed.startsWith("http://") && !trimmed.startsWith("https://"))
+			throw new BadRequestException("Links must start with http:// or https://");
+		return trimmed;
+	}
 }
