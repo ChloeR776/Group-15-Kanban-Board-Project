@@ -156,7 +156,7 @@ describe("BoardSettings delete board", () => {
 		clickDeleteBoard();
 
 		await waitFor(() => expect(onLeftBoard).toHaveBeenCalled());
-		expect(deleteBoard).toHaveBeenCalledWith(1);
+		expect(deleteBoard).toHaveBeenCalledWith(1, undefined);
 	});
 });
 

@@ -81,12 +81,13 @@ function BoardList({ onOpenBoard }: BoardListProps) {
 
 	// Owners can delete a board straight from the list after confirming
 	async function handleDeleteBoard(board: BoardSummary) {
-		if (!confirmDeleteBoard(board.name)) {
+		const confirmed = await confirmDeleteBoard(board.name);
+		if (!confirmed) {
 			return;
 		}
 
 		try {
-			await deleteBoard(board.id);
+			await deleteBoard(board.id, confirmed.code);
 			setError(null);
 			setBoards((current) => (current ?? []).filter((item) => item.id !== board.id));
 		} catch (deletionError) {

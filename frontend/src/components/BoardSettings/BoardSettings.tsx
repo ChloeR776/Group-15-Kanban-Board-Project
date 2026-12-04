@@ -131,13 +131,14 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 	}
 
 	// Confirms, deletes the board, then sends the Owner back to their board list
-	function handleDeleteBoard() {
-		if (!confirmDeleteBoard(board.name)) {
+	async function handleDeleteBoard() {
+		const confirmed = await confirmDeleteBoard(board.name);
+		if (!confirmed) {
 			return;
 		}
 
 		runAction(async () => {
-			await deleteBoard(board.id);
+			await deleteBoard(board.id, confirmed.code);
 			onLeftBoard();
 			return "The board was deleted.";
 		});

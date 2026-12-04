@@ -105,7 +105,7 @@ describe("BoardList delete board", () => {
 
 		fireEvent.click(deleteButton);
 		await waitFor(() => expect(screen.queryByText("Test Board")).not.toBeInTheDocument());
-		expect(deleteBoard).toHaveBeenCalledWith(1);
+		expect(deleteBoard).toHaveBeenCalledWith(1, undefined);
 		confirmSpy.mockRestore();
 	});
 });
