@@ -45,7 +45,8 @@ function TaskModal({task, initialStatus, members = [], onClose, onSave, onDelete
             dueDate: getFormDataText('dueDate'),
             context: getFormDataText('context'),
             aiToolUsed: formData.get('aiToolUsed') as AiTool || null,
-            assigneeId: task?.assigneeId ?? null,
+            // An empty value means Unassigned
+            assigneeId: formData.get('assigneeId') ? Number(formData.get('assigneeId')) : null,
             version: task?.version ?? 0
         }
         setIsSaving(true)
