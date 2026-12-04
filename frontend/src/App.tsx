@@ -12,6 +12,8 @@ function App() {
 	const [user, setUser] = useState<User | null>(null);
 	const [checkingSession, setCheckingSession] = useState(true);
 	const [selectedBoardId, setSelectedBoardId] = useState<number | null>(null);
+	// Set when a board has just been created, so its settings open straight away
+	const [openNewBoardSettings, setOpenNewBoardSettings] = useState(false);
 	const [showingSignUp, setShowingSignUp] = useState(false);
 	const [showingAccount, setShowingAccount] = useState(false);
 
@@ -20,6 +22,12 @@ function App() {
 			.then(setUser)
 			.finally(() => setCheckingSession(false));
 	}, []);
+
+	// Opens a board. Settings only open by themselves for a board that was just created
+	function openBoard(boardId: number, justCreated = false) {
+		setOpenNewBoardSettings(justCreated);
+		setSelectedBoardId(boardId);
+	}
 
 	async function handleLogout() {
 		await logout();
@@ -45,12 +53,13 @@ function App() {
 					{showingAccount ? (
 						<AccountPage user={user} onBack={() => setShowingAccount(false)} onUserChange={setUser} />
 					) : selectedBoardId === null ? (
-						<BoardList onOpenBoard={setSelectedBoardId} />
+						<BoardList onOpenBoard={openBoard} />
 					) : (
 						<BoardPage
 							boardId={selectedBoardId}
 							currentUserId={user.userId}
 							onBack={() => setSelectedBoardId(null)}
+							openSettingsOnLoad={openNewBoardSettings}
 						/>
 					)}
 				</>

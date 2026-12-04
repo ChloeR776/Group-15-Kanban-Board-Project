@@ -8,12 +8,14 @@ type BoardPageProps = {
 	boardId: number;
 	currentUserId: number;
 	onBack: () => void;
+	// True when the board was just created, so the settings open straight away
+	openSettingsOnLoad?: boolean;
 };
 
-function BoardPage({ boardId, currentUserId, onBack }: BoardPageProps) {
+function BoardPage({ boardId, currentUserId, onBack, openSettingsOnLoad = false }: BoardPageProps) {
 	const [board, setBoard] = useState<BoardDetails | null>(null);
 	const [error, setError] = useState<string | null>(null);
-	const [settingsOpen, setSettingsOpen] = useState(false);
+	const [settingsOpen, setSettingsOpen] = useState(openSettingsOnLoad);
 
 	const loadBoard = useCallback(() => {
 		getBoard(boardId)
