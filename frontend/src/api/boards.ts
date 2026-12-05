@@ -179,3 +179,15 @@ export async function acceptInvitation(token: string): Promise<void> {
 		method: "POST",
 	});
 }
+
+export type DeliverableLinks = Pick<
+	BoardDetails,
+	"presentationLink" | "demoLink" | "reportLink" | "documentationLink"
+>;
+
+export function updateDeliverableLinks(boardId: number, links: DeliverableLinks): Promise<BoardDetails> {
+	return request(`/boards/${boardId}/links`, {
+		method: "PUT",
+		body: JSON.stringify(links),
+	});
+}
