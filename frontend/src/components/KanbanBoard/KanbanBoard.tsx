@@ -6,7 +6,7 @@ import {useEffect, useState} from "react";
 import TaskModal from "../TaskModal/TaskModal.tsx";
 import {STATUS_OPTIONS} from "../../types/taskOptions.ts";
 import {createTask, deleteTask, getTasks, updateTask} from "../../api/tasks.ts";
-import {ApiError} from "../../api/boards.ts";
+import {ApiError, getMembers, type BoardMember} from "../../api/boards.ts";
 
 type KanbanBoardProps = { boardId: number }
 
@@ -20,6 +20,7 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
     const [tasks, setTasks] = useState<Task[] | null>(null)
     const [saveError, setSaveError] = useState<ErrorMessage | null>(null);
     const [loadError, setLoadError] = useState<string | null>(null);
+    const [members, setMembers] = useState<BoardMember[]>([])
     const selectedTask = modal?.mode === 'edit' ? tasks?.find(task => task.id === modal.taskId) : undefined;
     const isModalOpen = modal?.mode === 'create' || selectedTask !== undefined
 
@@ -27,6 +28,10 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
         getTasks(boardId)
             .then(setTasks)
             .catch(() => setLoadError("Couldn't load your tasks. Please try again."));
+        // Members fill the hand off dropdown. If this fails the board still works, just with no one to pick
+        getMembers(boardId)
+            .then(setMembers)
+            .catch(() => setMembers([]));
     }, [boardId])
 
     function handleEditTask(id: number) {
@@ -114,12 +119,14 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
                     return (<Column key={column.value} title={column.label}
                                     taskCount={columnTasks.length}>
                         {columnTasks.map(task => <TaskCard key={task.id} onSelect={() => handleEditTask(task.id)}
-                                                           task={task}/>)
+                                                           task={task}
+                                                           assignee={members.find(member => member.userId === task.assigneeId)}/>)
                         }
                     </Column>)
                 })}
                 {isModalOpen &&
                     <TaskModal task={selectedTask}
+                               members={members}
                                initialStatus={modal?.mode === 'create' ? modal.status : undefined}
                                onSave={handleSaveTask}
                                onClose={handleCloseModal}
