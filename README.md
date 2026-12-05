@@ -14,7 +14,11 @@ The system must allow users to delete a task. (MVP)
 
 The system must display tasks on a Kanban board. (MVP)  
 
-The system must allow users to assign and reassign each task to a team member.  
+The system must allow users to assign and reassign each task to a team member.
+
+The system must sync task changes to the Kanban board for all users on the same board when a task is created,edited or deleted without refreshing.
+
+The system must prevent a task from being saved and show an error message when its description or context contains a potential secret
 
 ##### AI Management: #####
 
