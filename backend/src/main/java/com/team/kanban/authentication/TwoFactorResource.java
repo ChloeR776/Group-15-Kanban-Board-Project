@@ -91,7 +91,8 @@ public class TwoFactorResource {
 		return Response.noContent().build();
 	}
 
-	static Response codeProblem(CodeCheck result) {
+	// Shared with other endpoints that ask for a 2FA code, so the messages stay the same everywhere
+	public static Response codeProblem(CodeCheck result) {
 		if (result == CodeCheck.LOCKED) {
 			return problem(Status.TOO_MANY_REQUESTS, "Too many incorrect codes. Try again in 15 minutes.");
 		}

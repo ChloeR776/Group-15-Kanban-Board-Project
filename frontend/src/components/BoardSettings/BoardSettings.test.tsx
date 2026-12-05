@@ -2,13 +2,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import BoardSettings from "./BoardSettings.tsx";
-import { deleteBoard, getMembers, renameBoard, type BoardDetails, type BoardMember, type BoardRole } from "../../api/boards.ts";
+import { ApiError, deleteBoard, getMembers, renameBoard, type BoardDetails, type BoardMember, type BoardRole } from "../../api/boards.ts";
+import { getCurrentUser } from "../../api/authentication.ts";
 
 vi.mock("../../api/boards.ts", async (importOriginal) => ({
 	...(await importOriginal<typeof import("../../api/boards.ts")>()),
 	getMembers: vi.fn(),
 	deleteBoard: vi.fn(),
 	renameBoard: vi.fn(),
+}));
+
+// The signed-in user decides whether deleting asks for a 2FA code
+vi.mock("../../api/authentication.ts", async (importOriginal) => ({
+	...(await importOriginal<typeof import("../../api/authentication.ts")>()),
+	getCurrentUser: vi.fn().mockResolvedValue(null),
 }));
 
 const members: BoardMember[] = [
@@ -156,7 +163,37 @@ describe("BoardSettings delete board", () => {
 		clickDeleteBoard();
 
 		await waitFor(() => expect(onLeftBoard).toHaveBeenCalled());
-		expect(deleteBoard).toHaveBeenCalledWith(1);
+		expect(deleteBoard).toHaveBeenCalledWith(1, undefined);
+	});
+
+	// An Owner with 2FA on types their code, and it is sent with the delete
+	it("twoFactorCodeIsSentWithDelete", async () => {
+		vi.mocked(getCurrentUser).mockResolvedValueOnce({ userId: 1, username: "Test", twoFactorEnabled: true });
+		vi.spyOn(window, "confirm").mockReturnValue(true);
+		vi.spyOn(window, "prompt").mockReturnValue("123456");
+		vi.mocked(deleteBoard).mockResolvedValue(undefined);
+		const { onLeftBoard } = renderAs("OWNER", 1);
+		await screen.findByText("Members (4)");
+
+		clickDeleteBoard();
+
+		await waitFor(() => expect(onLeftBoard).toHaveBeenCalled());
+		expect(deleteBoard).toHaveBeenCalledWith(1, "123456");
+	});
+
+	// A wrong code shows the backend's message and the Owner stays on the board
+	it("wrongCodeShowsErrorAndKeepsBoard", async () => {
+		vi.mocked(getCurrentUser).mockResolvedValueOnce({ userId: 1, username: "Test", twoFactorEnabled: true });
+		vi.spyOn(window, "confirm").mockReturnValue(true);
+		vi.spyOn(window, "prompt").mockReturnValue("000000");
+		vi.mocked(deleteBoard).mockRejectedValue(new ApiError("That code isn't right. Check your authenticator app and try again.", 400));
+		const { onLeftBoard } = renderAs("OWNER", 1);
+		await screen.findByText("Members (4)");
+
+		clickDeleteBoard();
+
+		expect(await screen.findByText(/That code isn't right/)).toBeInTheDocument();
+		expect(onLeftBoard).not.toHaveBeenCalled();
 	});
 });
 
