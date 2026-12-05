@@ -48,3 +48,29 @@
     margin-top: 6px;
     font-size: 14px;
 }
+.task-card-assignee {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 0;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.task-card-unassigned {
+    font-style: italic;
+}
+
+/* Round badge with the assignee's initials */
+.task-card-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: var(--primary, #224fd1);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+}

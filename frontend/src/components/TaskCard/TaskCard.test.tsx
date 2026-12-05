@@ -2,7 +2,8 @@ import type {Task} from "../../types/task.ts";
 import {describe, expect, it, vi} from "vitest";
 import { fireEvent, render, screen} from "@testing-library/react";
 import '@testing-library/jest-dom/vitest'
-import TaskCard from "./TaskCard.tsx";
+import TaskCard, {getInitials} from "./TaskCard.tsx";
+import type {BoardMember} from "../../api/boards.ts";
 
 const testTask: Task = {
     id: 1,
@@ -18,6 +19,8 @@ const testTask: Task = {
     version: 0
 
 }
+
+const testMember: BoardMember = {userId: 2, username: 'Bob Jones', email: 'bob@test.com', role: 'DEVELOPER'}
 
 describe('TaskCard', () => {
 
@@ -57,5 +60,31 @@ describe('TaskCard', () => {
         fireEvent.click(screen.getByRole('button', {name: 'Task 1'}))
         // Then onSelect should be called
         expect(onSelect).toHaveBeenCalled()
+    });
+    it('should display the assignee name and initials', () => {
+        // Given a task is assigned to Bob Jones
+        // When the task card is displayed
+        render(<TaskCard task={{...testTask, assigneeId: 2}} assignee={testMember} onSelect={() => {
+        }}/>)
+        // Then the card shows his name and the initials "BJ"
+        expect(screen.getByText('Bob Jones')).toBeInTheDocument()
+        expect(screen.getByText('BJ')).toBeInTheDocument()
+    });
+
+    it('should display Unassigned when no one is assigned', () => {
+        // Given a task has no assignee
+        // When the task card is displayed
+        render(<TaskCard task={testTask} onSelect={() => {
+        }}/>)
+        // Then the card shows "Unassigned"
+        expect(screen.getByText('Unassigned')).toBeInTheDocument()
+    });
+
+    it('should make initials from different name formats', () => {
+        // Given names written in different ways
+        // Then each gives up to two capital initials
+        expect(getInitials('bob jones')).toBe('BJ')
+        expect(getInitials('jane.smith@uni.ac.uk')).toBe('JS')
+        expect(getInitials('alice')).toBe('A')
     });
 })
