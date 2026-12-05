@@ -13,7 +13,7 @@ import static io.restassured.RestAssured.given;
 
 public final class TwoFactorSession {
 
-	public record EnabledAccount(String email, String secret, List<String> recoveryCodes) {
+	public record EnabledAccount(String email, String secret, List<String> recoveryCodes, String token) {
 	}
 
 	private TwoFactorSession() {
@@ -53,7 +53,7 @@ public final class TwoFactorSession {
 				.when().post("/api/authentication/two-factor/enable")
 				.then().statusCode(200)
 				.extract().path("recoveryCodes");
-		return new EnabledAccount(email, secret, recoveryCodes);
+		return new EnabledAccount(email, secret, recoveryCodes, token);
 	}
 
 	public static String startLogin(String email) {

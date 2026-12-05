@@ -1,13 +1,19 @@
 package com.team.kanban.board;
 
+import com.team.kanban.authentication.CodeCheck;
+import com.team.kanban.authentication.CodeRequest;
 import com.team.kanban.authentication.CurrentUser;
 import com.team.kanban.authentication.RequiresVerifiedEmail;
+import com.team.kanban.authentication.TwoFactorResource;
+import com.team.kanban.authentication.TwoFactorService;
 import com.team.kanban.board.BoardDtos.BoardDetails;
 import com.team.kanban.board.BoardDtos.BoardSummary;
 import com.team.kanban.board.BoardDtos.BoardNameRequest;
 import com.team.kanban.common.ApiError;
+import com.team.kanban.user.User;
 import io.quarkus.security.Authenticated;
 import jakarta.inject.Inject;
+import jakarta.persistence.LockModeType;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -33,6 +39,9 @@ public class BoardResource {
 
 	@Inject
 	BoardAccess boardAccess;
+
+	@Inject
+	TwoFactorService twoFactorService;
 
 	@GET
 	public List<BoardSummary> listMyBoards() {
@@ -129,9 +138,23 @@ public class BoardResource {
 	@Path("/{boardId}")
 	@Transactional
 	@RequiresVerifiedEmail
-	public void deleteBoard(@PathParam("boardId") Long boardId) {
+	public Response deleteBoard(@PathParam("boardId") Long boardId, CodeRequest request) {
 		// Non-members get "Board not found" and other roles get "no permission"
 		boardAccess.require(boardId, BoardRole.OWNER);
+
+		// Owners with 2FA turned on must give a code before the board is deleted
+		User owner = User.findById(currentUser.id(), LockModeType.PESSIMISTIC_WRITE);
+		if (owner.totpEnabled) {
+			String code = request == null ? null : request.code();
+			if (code == null || code.isBlank()) {
+				throw ApiError.of(Status.BAD_REQUEST, "Enter the code from your authenticator app to delete this board.");
+			}
+			// Returned instead of thrown so the failed attempt is still counted towards the lockout
+			CodeCheck result = twoFactorService.check(owner, code, true);
+			if (result != CodeCheck.ACCEPTED) {
+				return TwoFactorResource.codeProblem(result);
+			}
+		}
 
 		// Remove rows that point at the board first, so the database allows the board delete
 		Board.getEntityManager()
@@ -140,5 +163,6 @@ public class BoardResource {
 				.executeUpdate();
 		BoardMember.delete("boardId", boardId);
 		Board.deleteById(boardId);
+		return Response.noContent().build();
 	}
 }
