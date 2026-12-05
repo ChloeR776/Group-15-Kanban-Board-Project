@@ -3,6 +3,7 @@ import {describe, expect, it, vi} from "vitest";
 import {fireEvent, render, screen} from "@testing-library/react";
 import '@testing-library/jest-dom/vitest'
 import TaskModal from "./TaskModal.tsx";
+import type {BoardMember} from "../../api/boards.ts";
 
 const testTask: Task = {
     id: 1,
@@ -18,6 +19,11 @@ const testTask: Task = {
     version: 0
 
 }
+
+const testMembers: BoardMember[] = [
+    {userId: 1, username: 'Alice Smith', email: 'alice@test.com', role: 'OWNER'},
+    {userId: 2, username: 'Bob Jones', email: 'bob@test.com', role: 'DEVELOPER'},
+]
 
 describe('TaskModal', () => {
     it('should display the task details', () => {
@@ -72,5 +78,47 @@ describe('TaskModal', () => {
         expect(screen.getByRole('heading', {name: 'Add task'})).toBeInTheDocument()
         expect(screen.queryByRole('button', {name: 'Delete task'})).not.toBeInTheDocument()
         expect(screen.getByLabelText('Status')).toHaveValue('review')
+    });
+    it('should list the board members in the hand off dropdown', () => {
+        // Given the board has two members
+        // When the task modal is displayed
+        render(<TaskModal task={testTask} members={testMembers} onClose={() => {
+        }} onSave={vi.fn()}/>)
+        // Then the dropdown shows Unassigned and both members
+        const options = screen.getAllByRole('option', {name: /Unassigned|Alice|Bob/})
+        expect(options.map(option => option.textContent)).toEqual(['Unassigned', 'Alice Smith', 'Bob Jones'])
+    });
+
+    it('should select the current assignee by default', () => {
+        // Given a task is assigned to Bob
+        // When the task modal is displayed
+        render(<TaskModal task={{...testTask, assigneeId: 2}} members={testMembers} onClose={() => {
+        }} onSave={vi.fn()}/>)
+        // Then Bob is already selected
+        expect(screen.getByLabelText('Hand off to...')).toHaveValue('2')
+    });
+
+    it('should save the new assignee', () => {
+        // Given an unassigned task
+        const onSave = vi.fn()
+        render(<TaskModal task={testTask} members={testMembers} onClose={() => {
+        }} onSave={onSave}/>)
+        // When the user hands it off to Alice and clicks Save
+        fireEvent.change(screen.getByLabelText('Hand off to...'), {target: {value: '1'}})
+        fireEvent.click(screen.getByRole('button', {name: 'Save'}))
+        // Then the task is saved with Alice as the assignee
+        expect(onSave).toHaveBeenCalledWith(expect.objectContaining({assigneeId: 1}))
+    });
+
+    it('should save no assignee when Unassigned is picked', () => {
+        // Given a task assigned to Bob
+        const onSave = vi.fn()
+        render(<TaskModal task={{...testTask, assigneeId: 2}} members={testMembers} onClose={() => {
+        }} onSave={onSave}/>)
+        // When the user picks Unassigned and clicks Save
+        fireEvent.change(screen.getByLabelText('Hand off to...'), {target: {value: ''}})
+        fireEvent.click(screen.getByRole('button', {name: 'Save'}))
+        // Then the task is saved with no assignee
+        expect(onSave).toHaveBeenCalledWith(expect.objectContaining({assigneeId: null}))
     });
 });

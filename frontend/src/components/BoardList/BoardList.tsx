@@ -8,7 +8,7 @@ function sortByName(boards: BoardSummary[]): BoardSummary[] {
 }
 
 type BoardListProps = {
-	onOpenBoard: (boardId: number) => void;
+	onOpenBoard: (boardId: number, justCreated?: boolean) => void;
 };
 
 function BoardList({ onOpenBoard }: BoardListProps) {
@@ -40,7 +40,7 @@ function BoardList({ onOpenBoard }: BoardListProps) {
 		}
 	}
 
-	// Creates the board from the typed name and adds it to the list
+	// Creates the board from the typed name, then opens it
 	async function handleCreateBoard(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 		// Left blank, so do nothing
@@ -51,8 +51,9 @@ function BoardList({ onOpenBoard }: BoardListProps) {
 		try {
 			const created = await createBoard(newBoardName);
 			setError(null);
-			setBoards((current) => sortByName([...(current ?? []), created]));
 			closeCreateForm();
+			// Go straight into the new board with settings open so members can be added
+			onOpenBoard(created.id, true);
 		} catch (creationError) {
 			// Show the backend's message (for example "name too long") if there is one
 			setError(creationError instanceof ApiError ? creationError.message : "Couldn't create the board. Please try again.");
@@ -81,12 +82,13 @@ function BoardList({ onOpenBoard }: BoardListProps) {
 
 	// Owners can delete a board straight from the list after confirming
 	async function handleDeleteBoard(board: BoardSummary) {
-		if (!confirmDeleteBoard(board.name)) {
+		const confirmed = await confirmDeleteBoard(board.name);
+		if (!confirmed) {
 			return;
 		}
 
 		try {
-			await deleteBoard(board.id);
+			await deleteBoard(board.id, confirmed.code);
 			setError(null);
 			setBoards((current) => (current ?? []).filter((item) => item.id !== board.id));
 		} catch (deletionError) {
