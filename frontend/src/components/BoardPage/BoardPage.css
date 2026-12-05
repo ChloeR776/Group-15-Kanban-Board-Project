@@ -3,7 +3,7 @@
 	align-items: center;
 	flex-wrap: wrap;
 	gap: 12px 16px;
-	padding: 16px 32px 0;
+	padding: 16px 32px 24px;
 }
 
 .board-page-title {
@@ -14,7 +14,7 @@
 
 .board-page-header .board-page-button:last-child {
 	margin-left: auto;
-}
+;}
 
 .board-page-button {
 	font: inherit;
