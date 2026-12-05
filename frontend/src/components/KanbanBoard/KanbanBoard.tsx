@@ -34,6 +34,13 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
             .catch(() => setMembers([]));
     }, [boardId])
 
+    useEffect(() => {
+        const taskChanges = new EventSource(`/api/boards/${boardId}/tasks/changes`)
+        taskChanges.onmessage = () => getTasks(boardId).then(setTasks)
+        return () => taskChanges.close()
+
+    }, [boardId]);
+
     function handleEditTask(id: number) {
         setSaveError(null)
         setModal({mode: 'edit', taskId: id})
