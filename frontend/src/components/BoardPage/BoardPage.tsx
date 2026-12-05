@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { ApiError, getBoard, ROLE_LABELS, type BoardDetails } from "../../api/boards.ts";
+import { ApiError, getBoard, ROLE_LABELS, type BoardDetails, hasRoleAtLeast } from "../../api/boards.ts";
+import DeliverableBanner from "../DeliverableBanner/DeliverableBanner.tsx";
 import BoardSettings from "../BoardSettings/BoardSettings.tsx";
 import KanbanBoard from "../KanbanBoard/KanbanBoard.tsx";
+
 import "./BoardPage.css";
 
 type BoardPageProps = {
@@ -50,6 +52,11 @@ function BoardPage({ boardId, currentUserId, onBack, openSettingsOnLoad = false 
 
 	return (
 		<>
+			<DeliverableBanner
+				board={board}
+				canEdit={hasRoleAtLeast(board.role, "ADMIN")}
+				onSaved={setBoard}
+			/>
 			<header className="board-page-header">
 				<button type="button" className="board-page-button" onClick={onBack}>
 					<span aria-hidden="true">← </span>My boards
@@ -60,7 +67,6 @@ function BoardPage({ boardId, currentUserId, onBack, openSettingsOnLoad = false 
 					Board settings
 				</button>
 			</header>
-
 			<KanbanBoard boardId={boardId}/>
 
 			{settingsOpen && (
