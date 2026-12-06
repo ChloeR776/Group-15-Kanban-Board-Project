@@ -19,6 +19,8 @@ type TaskModalProps = {
 function TaskModal({task, initialStatus, members = [], onClose, onSave, onDelete, error, onDismissError}: TaskModalProps) {
     const modalRef = useRef<HTMLDialogElement>(null);
     const [isSaving, setIsSaving] = useState(false);
+    const [versionBeforeChange] = useState(task?.version)
+
 
     useEffect(() => {
         modalRef.current?.showModal();
@@ -47,7 +49,7 @@ function TaskModal({task, initialStatus, members = [], onClose, onSave, onDelete
             aiToolUsed: formData.get('aiToolUsed') as AiTool || null,
             // An empty value means Unassigned
             assigneeId: formData.get('assigneeId') ? Number(formData.get('assigneeId')) : null,
-            version: task?.version ?? 0
+            version: versionBeforeChange ?? 0
         }
         setIsSaving(true)
         try {

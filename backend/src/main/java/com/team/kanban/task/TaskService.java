@@ -8,7 +8,9 @@ import com.team.kanban.task.TaskDtos.UpdateTaskRequest;
 import com.team.kanban.task.TaskDtos.CreateTaskRequest;
 import com.team.kanban.task.TaskDtos.TaskFields;
 
+import io.smallrye.mutiny.Multi;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.core.Response;
@@ -23,10 +25,19 @@ public class TaskService {
 
     @Inject
     BoardAccess boardAccess;
+    @Inject
+    TaskEvents taskEvents;
+    @Inject
+    Event<TaskChangedEvent> taskChangedEvent;
 
     public List<Task> getTasksForBoard(Long boardId) {
         boardAccess.require(boardId, BoardRole.GUEST);
         return Task.list("boardId", boardId);
+    }
+
+    public Multi<Long> getChangesForBoard(Long boardId) {
+        boardAccess.require(boardId, BoardRole.GUEST);
+        return taskEvents.getChangesForBoard(boardId);
     }
 
     @Transactional
@@ -40,6 +51,7 @@ public class TaskService {
             createdTask.status = DEFAULT_STATUS;
         }
         createdTask.persist();
+        taskChangedEvent.fire(new TaskChangedEvent(boardId));
         return createdTask;
     }
 
@@ -47,16 +59,19 @@ public class TaskService {
     public Task updateTask(Long boardId, Long taskId, UpdateTaskRequest taskRequest) {
         Task taskToUpdate = getTaskOnBoard(boardId, taskId);
         checkVersion(taskToUpdate, taskRequest);
-        if (!Objects.equals(taskToUpdate.assigneeId, taskRequest.assigneeId())){
+        if (!Objects.equals(taskToUpdate.assigneeId, taskRequest.assigneeId())) {
             validateAssignee(boardId, taskRequest.assigneeId());
         }
-        return applyFields(taskToUpdate, taskRequest);
+        Task updatedTask = applyFields(taskToUpdate, taskRequest);
+        taskChangedEvent.fire(new TaskChangedEvent(boardId));
+        return updatedTask;
     }
 
     @Transactional
     public void deleteTask(Long boardId, Long taskId) {
         Task taskToDelete = getTaskOnBoard(boardId, taskId);
         taskToDelete.delete();
+        taskChangedEvent.fire(new TaskChangedEvent(boardId));
     }
 
     private Task applyFields(Task task, TaskFields taskRequest) {
