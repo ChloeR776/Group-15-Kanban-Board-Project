@@ -6,6 +6,7 @@ import LoginPage from "./components/Login/LoginPage.tsx";
 import SignUpPage from "./components/SignUp/SignUpPage.tsx";
 import AccountButton from "./components/AccountButton/AccountButton.tsx";
 import AccountPage from "./components/AccountPage/AccountPage.tsx";
+import ResetPassword from "./components/ResetPassword/ResetPassword.tsx";
 import { getCurrentUser, logout, type User } from "./api/authentication.ts";
 import { acceptInvitation } from "./api/boards.ts";
 import { ApiError } from "./api/boards.ts";
@@ -20,6 +21,15 @@ function App() {
 	const [showingAccount, setShowingAccount] = useState(false);
 	const [inviteMessage, setInviteMessage] = useState<string | null>(null);
 	const [boardListKey, setBoardListKey] = useState(0);
+	const [resetToken, setResetToken] = useState<string | null>(() => {
+		const match = window.location.pathname.match(/^\/reset-password\/([^/]+)$/);
+		if (match) {
+			window.history.replaceState(null, "", "/");
+			return match[1];
+		}
+		return null;
+	});
+	const [loginNotice, setLoginNotice] = useState<string | null>(null);
 
 	useEffect(() => {
 		getCurrentUser()
@@ -69,8 +79,30 @@ function App() {
 		setUser(null);
 	}
 
+	function finishPasswordReset(notice: string | null) {
+		setResetToken(null);
+		setLoginNotice(notice);
+		if (notice) {
+			setSelectedBoardId(null);
+			setShowingAccount(false);
+			setShowingSignUp(false);
+			setUser(null);
+		}
+	}
+
 	if (checkingSession) {
 		return null;
+	}
+
+	if (resetToken) {
+		return (
+			<div>
+				<DarkMode />
+				<main className="login-page">
+					<ResetPassword token={resetToken} onFinished={finishPasswordReset} />
+				</main>
+			</div>
+		);
 	}
 
 	return (
@@ -98,7 +130,14 @@ function App() {
 			) : showingSignUp ? (
 				<SignUpPage onSignUp={setUser} onShowLogin={() => setShowingSignUp(false)} />
 			) : (
-				<LoginPage onLogin={setUser} onShowSignUp={() => setShowingSignUp(true)} />
+				<LoginPage
+					onLogin={(signedInUser) => {
+						setLoginNotice(null);
+						setUser(signedInUser);
+					}}
+					onShowSignUp={() => setShowingSignUp(true)}
+					notice={loginNotice}
+				/>
 			)}
 		</div>
 	);

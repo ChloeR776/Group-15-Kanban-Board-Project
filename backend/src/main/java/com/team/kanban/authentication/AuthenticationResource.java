@@ -126,6 +126,7 @@ public class AuthenticationResource {
         return Jwt.issuer("kanban")
                 .subject(u.userId.toString())
                 .groups("user")
+                .claim(SessionVersions.CLAIM, u.sessionVersion)
                 .expiresIn(Duration.ofSeconds(SESSION_SECONDS))
                 .sign();
     }

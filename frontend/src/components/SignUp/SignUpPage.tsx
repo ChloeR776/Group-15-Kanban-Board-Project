@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { SignUpError, signUp, type User } from "../../api/authentication.ts";
-import { meetsAllPasswordRules, PASSWORD_RULES } from "../../helpers/password.ts";
+import { meetsAllPasswordRules } from "../../helpers/password.ts";
 import PasswordInput from "../PasswordInput/PasswordInput.tsx";
+import PasswordRulesList from "../PasswordRulesList/PasswordRulesList.tsx";
 import "../Login/LoginPage.css";
-import "./SignUpPage.css";
 
 type SignUpPageProps = {
 	onSignUp: (user: User) => void;
@@ -83,17 +83,7 @@ function SignUpPage({ onSignUp, onShowLogin }: SignUpPageProps) {
 						onChange={(event) => changePassword(event.target.value)}
 						aria-describedby="sign-up-rules"
 					/>
-					<ul id="sign-up-rules" className="password-rules">
-						{PASSWORD_RULES.map((rule) => {
-							const met = rule.isMet(password);
-							return (
-								<li key={rule.label} className={met ? "password-rule met" : "password-rule"}>
-									<span aria-hidden="true">{met ? "✓" : "•"}</span> {rule.label}
-									<span className="visually-hidden">{met ? " (done)" : " (needed)"}</span>
-								</li>
-							);
-						})}
-					</ul>
+					<PasswordRulesList id="sign-up-rules" password={password} />
 				</div>
 
 				<div className="login-field">

@@ -2,19 +2,22 @@ import { useState, type FormEvent } from "react";
 import { InvalidCredentialsError, login, type User } from "../../api/authentication.ts";
 import PasswordInput from "../PasswordInput/PasswordInput.tsx";
 import TwoFactorLogin from "../TwoFactorLogin/TwoFactorLogin.tsx";
+import ForgotPassword from "../ForgotPassword/ForgotPassword.tsx";
 import "./LoginPage.css";
 
 type LoginPageProps = {
 	onLogin: (user: User) => void;
 	onShowSignUp: () => void;
+	notice?: string | null;
 };
 
-function LoginPage({ onLogin, onShowSignUp }: LoginPageProps) {
+function LoginPage({ onLogin, onShowSignUp, notice = null }: LoginPageProps) {
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [error, setError] = useState<string | null>(null);
 	const [submitting, setSubmitting] = useState(false);
 	const [needsCode, setNeedsCode] = useState(false);
+	const [forgotPassword, setForgotPassword] = useState(false);
 
 	function backToPassword() {
 		setNeedsCode(false);
@@ -53,10 +56,25 @@ function LoginPage({ onLogin, onShowSignUp }: LoginPageProps) {
 		);
 	}
 
+	if (forgotPassword) {
+		return (
+			<main className="login-page">
+				<ForgotPassword initialEmail={email.trim()} onBack={() => setForgotPassword(false)} />
+			</main>
+		);
+	}
+
 	return (
 		<main className="login-page">
 			<form className="login-card" onSubmit={handleSubmit}>
 				<h1 className="login-title">Sign in</h1>
+
+				{notice && (
+					<p className="login-notice" role="status">
+						<span aria-hidden="true">✓ </span>
+						{notice}
+					</p>
+				)}
 
 				<div className="login-field">
 					<label htmlFor="login-email">Email</label>
@@ -84,6 +102,9 @@ function LoginPage({ onLogin, onShowSignUp }: LoginPageProps) {
 						aria-invalid={error !== null}
 						aria-describedby={error ? "login-error" : undefined}
 					/>
+					<button type="button" className="link-button login-forgot" onClick={() => setForgotPassword(true)}>
+						Forgot password?
+					</button>
 				</div>
 
 				<p id="login-error" className="login-error" role="alert">

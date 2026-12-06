@@ -1,0 +1,12 @@
+ALTER TABLE Users
+    ADD COLUMN sessionVersion INT NOT NULL DEFAULT 0;
+
+CREATE TABLE IF NOT EXISTS PasswordResets (
+    passwordResetId BIGINT PRIMARY KEY AUTO_INCREMENT,
+    userId          BIGINT NOT NULL,
+    tokenHash       CHAR(64) NOT NULL UNIQUE,
+    expiresAt       DATETIME NOT NULL,
+    codeVerifiedAt  DATETIME NULL,
+    createdAt       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_passwordResetUser FOREIGN KEY (userId) REFERENCES Users(userId) ON DELETE CASCADE
+) ENGINE=InnoDB;

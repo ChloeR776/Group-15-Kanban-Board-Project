@@ -40,6 +40,15 @@ public class EmailService {
                         + "Accept the invitation: " + link + "\n\nThis link expires in 7 days.");
     }
 
+    public void sendPasswordReset(String to, String token) {
+        String link = frontendUrl + "/reset-password/" + token;
+        send(to, "Reset your Kanban password",
+                "Someone asked to reset the password for your Kanban account.\n\n"
+                        + "Reset your password: " + link + "\n\n"
+                        + "This link expires in 30 minutes and can only be used once. "
+                        + "If you didn't ask for this, you can ignore this email and your password won't change.");
+    }
+
     private void send(String to, String subject, String body) {
         try {
             mailer.send(Mail.withText(to, subject, body));
