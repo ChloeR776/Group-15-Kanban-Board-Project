@@ -12,6 +12,7 @@
     color: var(--text-heading);
     font-weight: 600;
     margin: 0;
+    padding-right: 32px;
 }
 
 .task-card button {
@@ -73,4 +74,12 @@
     color: #fff;
     font-size: 11px;
     font-weight: 600;
+}
+
+.task-card { position: relative; }
+
+.task-card .type-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
 }
