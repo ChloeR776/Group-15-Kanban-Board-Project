@@ -1,7 +1,9 @@
 import type {Task} from "../../types/task.ts";
 import type {BoardMember} from "../../api/boards.ts";
+import TypeBadge from "../TypeBadge/TypeBadge.tsx";
 import './TaskCard.css'
 import {formatDateShort} from "../../helpers/date.ts";
+
 
 type TaskCardProps = {
     task: Task
@@ -20,6 +22,7 @@ function TaskCard({task, assignee, onSelect}: TaskCardProps) {
         <article className="task-card">
             <h3>
                 <button onClick={onSelect} type="button">{task.title}</button>
+                <TypeBadge type={task.type} />
             </h3>
             {task.dueDate && <time dateTime={task.dueDate}>Due {formatDateShort(task.dueDate)}</time>}
             {assignee ? (
