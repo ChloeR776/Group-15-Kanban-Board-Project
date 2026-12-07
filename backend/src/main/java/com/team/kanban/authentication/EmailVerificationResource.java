@@ -20,7 +20,6 @@ import java.util.Map;
 
 @Path("/api/authentication/email-verification")
 @Produces(MediaType.APPLICATION_JSON)
-@Consumes(MediaType.APPLICATION_JSON)
 public class EmailVerificationResource {
 
 	private static final Duration RESEND_WAIT = Duration.ofMinutes(1);
@@ -50,6 +49,7 @@ public class EmailVerificationResource {
 	@POST
 	@Path("/confirm")
 	@PermitAll
+	@Consumes(MediaType.APPLICATION_JSON)
 	@Transactional
 	public Response confirm(VerifyEmailRequest request) {
 		String token = request == null ? null : request.token();
