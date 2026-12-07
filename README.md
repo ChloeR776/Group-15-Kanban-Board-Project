@@ -74,6 +74,8 @@ FR28: The system must allow users to collapse and expand the ‘Done’ column.
 
 FR29: Task cards must indicate their due state (overdue, due today, upcoming or done) through colours.
 
+FR30: The board must have a dark mode for users who find it more comfortable to look at.
+
 ### Non-Functional Requirements ###
 
 #### Accessibility ####
