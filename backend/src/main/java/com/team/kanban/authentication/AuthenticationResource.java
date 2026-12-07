@@ -33,6 +33,7 @@ public class AuthenticationResource {
     @Inject JsonWebToken jwt;
     @Inject JWTParser jwtParser;
     @Inject TwoFactorService twoFactorService;
+    @Inject EmailVerificationService emailVerificationService;
 
     @POST @Path("/login") @PermitAll
     public Response login(LoginRequest req) {
@@ -93,6 +94,7 @@ public class AuthenticationResource {
         u.userPassword = BcryptUtil.bcryptHash(req.password());
         u.emailVerified = false;
         u.persist();
+        emailVerificationService.sendLink(u);
 
         return Response.status(Status.CREATED)
                 .entity(userDetails(u))
@@ -126,6 +128,7 @@ public class AuthenticationResource {
         return Jwt.issuer("kanban")
                 .subject(u.userId.toString())
                 .groups("user")
+                .claim(SessionVersions.CLAIM, u.sessionVersion)
                 .expiresIn(Duration.ofSeconds(SESSION_SECONDS))
                 .sign();
     }

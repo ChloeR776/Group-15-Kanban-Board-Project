@@ -122,3 +122,22 @@
 	color: var(--text);
 	font-size: 15px;
 }
+
+.login-forgot {
+	align-self: flex-end;
+	font-size: 15px;
+}
+
+.login-notice {
+	margin: 0;
+	padding: 10px 12px;
+	color: #1b7f3b;
+	background-color: var(--bg);
+	border: 1px solid currentColor;
+	border-radius: 6px;
+	font-size: 15px;
+}
+
+.dark-mode .login-notice {
+	color: #7ddc9b;
+}
