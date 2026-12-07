@@ -95,6 +95,12 @@
     border-color: var(--primary);
     background: var(--primary);
     color: white;
+    min-width: 80px;
+    transition: none;
+}
+
+.task-modal-footer .task-modal-save:disabled {
+    cursor: wait;
 }
 
 .task-modal label {

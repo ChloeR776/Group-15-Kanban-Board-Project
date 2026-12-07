@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import {useCallback, useEffect, useRef, useState, type FormEvent, type SyntheticEvent} from "react";
 import {
-	addMember,
 	ApiError,
 	assignableRoles,
 	canRemoveMember,
@@ -15,7 +14,7 @@ import {
 	transferOwnership,
 	type BoardDetails,
 	type BoardMember,
-	type BoardRole,
+	type BoardRole, inviteMember,
 } from "../../api/boards.ts";
 import "./BoardSettings.css";
 
@@ -30,7 +29,7 @@ type BoardSettingsProps = {
 function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBoard }: BoardSettingsProps) {
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const [members, setMembers] = useState<BoardMember[]>([]);
-	const [newMemberEmail, setNewMemberEmail] = useState("");
+	const [inviteEmail, setInviteEmail] = useState("");
 	// The name typed into the rename box, starting as the current name
 	const [boardName, setBoardName] = useState(board.name);
 	const [transferTargetId, setTransferTargetId] = useState("");
@@ -85,18 +84,17 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 		});
 	}
 
-	function handleAddMember(event: FormEvent<HTMLFormElement>) {
+	function handleInvite(event: SyntheticEvent<HTMLFormElement>) {   // new
 		event.preventDefault();
-		const email = newMemberEmail.trim();
+		const email = inviteEmail.trim();
 		if (!email) {
 			return;
 		}
 
 		runAction(async () => {
-			const member = await addMember(board.id, email);
-			setNewMemberEmail("");
-			await loadMembers();
-			return `${member.username} was added as a Guest.`;
+			await inviteMember(board.id, email);
+			setInviteEmail("");
+			return `Invitation sent to ${email}.`;
 		});
 	}
 
@@ -133,13 +131,14 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 	}
 
 	// Confirms, deletes the board, then sends the Owner back to their board list
-	function handleDeleteBoard() {
-		if (!confirmDeleteBoard(board.name)) {
+	async function handleDeleteBoard() {
+		const confirmed = await confirmDeleteBoard(board.name);
+		if (!confirmed) {
 			return;
 		}
 
 		runAction(async () => {
-			await deleteBoard(board.id);
+			await deleteBoard(board.id, confirmed.code);
 			onLeftBoard();
 			return "The board was deleted.";
 		});
@@ -208,22 +207,22 @@ function BoardSettings({ board, currentUserId, onClose, onBoardChanged, onLeftBo
 					<h3 id="board-members-title">Members ({members.length})</h3>
 
 					{canManageMembers && (
-						<form className="board-settings-add" onSubmit={handleAddMember}>
-							<label htmlFor="new-member-email">Add a member by email</label>
-							<div className="board-settings-row">
-								<input
-									id="new-member-email"
-									type="email"
-									autoComplete="off"
-									required
-									value={newMemberEmail}
-									onChange={(event) => setNewMemberEmail(event.target.value)}
-								/>
-								<button type="submit" className="board-settings-button" disabled={busy}>
-									Add
-								</button>
-							</div>
-						</form>
+						<form className="board-settings-add" onSubmit={handleInvite}>
+					<label htmlFor="invite-email">Invite by email</label>
+					<div className="board-settings-row">
+						<input
+							id="invite-email"
+							type="email"
+							autoComplete="off"
+							required
+							value={inviteEmail}
+							onChange={(event) => setInviteEmail(event.target.value)}
+						/>
+						<button type="submit" className="board-settings-button" disabled={busy}>
+							Send invite
+						</button>
+					</div>
+				</form>
 					)}
 
 					<ul className="board-members">

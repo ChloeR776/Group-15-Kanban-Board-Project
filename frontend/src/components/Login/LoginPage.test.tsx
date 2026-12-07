@@ -18,7 +18,7 @@ function submitLogin(email: string, password: string) {
 describe("LoginPage", () => {
 	it("callsOnLoginWhenValid", async () => {
 		const user = { userId: 2, username: "Admin" };
-		vi.mocked(login).mockResolvedValue(user);
+		vi.mocked(login).mockResolvedValue({ status: "signedIn", user });
 		const onLogin = vi.fn();
 
 		render(<LoginPage onLogin={onLogin} onShowSignUp={vi.fn()} />);
@@ -47,5 +47,16 @@ describe("LoginPage", () => {
 		submitLogin("testAdmin@test.com", "Admin");
 
 		expect(await screen.findByText(/Couldn't reach the server/)).toBeInTheDocument();
+	});
+
+	it("asksForCodeWhenTwoFactorOn", async () => {
+		vi.mocked(login).mockResolvedValue({ status: "twoFactorRequired" });
+		const onLogin = vi.fn();
+
+		render(<LoginPage onLogin={onLogin} onShowSignUp={vi.fn()} />);
+		submitLogin("testAdmin@test.com", "Admin");
+
+		expect(await screen.findByLabelText("Authentication code")).toBeInTheDocument();
+		expect(onLogin).not.toHaveBeenCalled();
 	});
 });

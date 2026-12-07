@@ -14,8 +14,8 @@ vi.mock("../../api/boards.ts", async (importOriginal) => ({
 }));
 
 // Renders the list, opens the name box and types a board name
-async function openFormAndType(name: string) {
-	render(<BoardList onOpenBoard={vi.fn()} />);
+async function openFormAndType(name: string, onOpenBoard = vi.fn()) {
+	render(<BoardList onOpenBoard={onOpenBoard} />);
 	await screen.findByText("Test Board");
 	fireEvent.click(screen.getByRole("button", { name: "+ New board" }));
 	fireEvent.change(screen.getByLabelText("Board name"), { target: { value: name } });
@@ -31,18 +31,26 @@ describe("BoardList create board", () => {
 		vi.mocked(createBoard).mockReset();
 	});
 
-	// Creating adds the board to the list in A to Z order and closes the name box
-	it("createdBoardAppearsInAlphabeticalOrder", async () => {
+	// Creating opens the new board straight away, with settings marked to open
+	it("createdBoardOpensWithSettings", async () => {
 		vi.mocked(createBoard).mockResolvedValue({ id: 3, name: "Middle Board", role: "OWNER" });
-		await openFormAndType("Middle Board");
+		const onOpenBoard = vi.fn();
+		await openFormAndType("Middle Board", onOpenBoard);
 
 		fireEvent.click(screen.getByRole("button", { name: "Create" }));
 
-		expect(await screen.findByText("Middle Board")).toBeInTheDocument();
+		await waitFor(() => expect(onOpenBoard).toHaveBeenCalledWith(3, true));
 		expect(createBoard).toHaveBeenCalledWith("Middle Board");
-		expect(screen.getAllByRole("listitem").map((item) => item.textContent))
-			.toEqual(["Middle BoardOwner", "Test BoardOwner", "Zebra BoardGuest"]);
-		expect(screen.queryByLabelText("Board name")).not.toBeInTheDocument();
+	});
+
+	// Clicking an existing board opens it without settings
+	it("existingBoardOpensWithoutSettings", async () => {
+		const onOpenBoard = vi.fn();
+		render(<BoardList onOpenBoard={onOpenBoard} />);
+
+		fireEvent.click(await screen.findByText("Test Board"));
+
+		expect(onOpenBoard).toHaveBeenCalledWith(1);
 	});
 
 	// Escape closes the name box without creating anything
@@ -105,7 +113,7 @@ describe("BoardList delete board", () => {
 
 		fireEvent.click(deleteButton);
 		await waitFor(() => expect(screen.queryByText("Test Board")).not.toBeInTheDocument());
-		expect(deleteBoard).toHaveBeenCalledWith(1);
+		expect(deleteBoard).toHaveBeenCalledWith(1, undefined);
 		confirmSpy.mockRestore();
 	});
 });

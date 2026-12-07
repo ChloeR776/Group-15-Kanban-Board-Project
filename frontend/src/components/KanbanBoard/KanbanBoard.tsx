@@ -6,7 +6,7 @@ import {useEffect, useState} from "react";
 import TaskModal from "../TaskModal/TaskModal.tsx";
 import {STATUS_OPTIONS} from "../../types/taskOptions.ts";
 import {createTask, deleteTask, getTasks, updateTask} from "../../api/tasks.ts";
-import {ApiError} from "../../api/boards.ts";
+import {ApiError, getMembers, type BoardMember} from "../../api/boards.ts";
 
 type KanbanBoardProps = { boardId: number }
 
@@ -20,6 +20,7 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
     const [tasks, setTasks] = useState<Task[] | null>(null)
     const [saveError, setSaveError] = useState<ErrorMessage | null>(null);
     const [loadError, setLoadError] = useState<string | null>(null);
+    const [members, setMembers] = useState<BoardMember[]>([])
     const selectedTask = modal?.mode === 'edit' ? tasks?.find(task => task.id === modal.taskId) : undefined;
     const isModalOpen = modal?.mode === 'create' || selectedTask !== undefined
 
@@ -27,11 +28,27 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
         getTasks(boardId)
             .then(setTasks)
             .catch(() => setLoadError("Couldn't load your tasks. Please try again."));
+        // Members fill the hand off dropdown. If this fails the board still works, just with no one to pick
+        getMembers(boardId)
+            .then(setMembers)
+            .catch(() => setMembers([]));
     }, [boardId])
+
+    useEffect(() => {
+        const taskChanges = new EventSource(`/api/boards/${boardId}/tasks/changes`)
+        taskChanges.onmessage = () => getTasks(boardId).then(setTasks)
+        return () => taskChanges.close()
+
+    }, [boardId]);
 
     function handleEditTask(id: number) {
         setSaveError(null)
         setModal({mode: 'edit', taskId: id})
+    }
+
+    function handleCloseModal() {
+        setModal(null)
+        setSaveError(null)
     }
 
     function handleAddTask(status: TaskStatus) {
@@ -39,9 +56,9 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
         setModal({mode: 'create', status: status})
     }
 
-    function handleSaveTask(taskInput: UpdateTaskRequest) {
+    function handleSaveTask(taskInput: UpdateTaskRequest): Promise<void> {
         if (modal?.mode === 'edit') {
-            updateTask(boardId, modal.taskId, taskInput)
+            return updateTask(boardId, modal.taskId, taskInput)
                 .then(savedTask => {
                     setTasks(prev => prev && prev.map(task => task.id === savedTask.id ? savedTask : task))
                     setSaveError(null)
@@ -53,19 +70,24 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
                             message: "This task has been updated while you were editing. The board is now showing the latest saved version."
                         })
                         getTasks(boardId).then(setTasks)
+                        setModal(null)
                     } else {
-                        setSaveError({title: "Couldn't save your task", message: "Please try again."})
+                        setSaveError({title: "Couldn't save your task", message: getErrorMessage(error)})
                     }
+                    throw error
                 })
         } else if (modal?.mode === 'create') {
-            createTask(boardId, taskInput)
+            return createTask(boardId, taskInput)
                 .then(savedTask => {
                     setTasks(prev => prev && [...prev, savedTask])
                     setSaveError(null)
                 })
-                .catch(() => setSaveError({title: "Couldn't create your task", message: "Please try again."})
-                )
+                .catch(error => {
+                    setSaveError({title: "Couldn't create your task", message: getErrorMessage(error)})
+                    throw error
+                })
         }
+        return Promise.resolve()
 
     }
 
@@ -74,11 +96,14 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
             deleteTask(boardId, modal.taskId)
                 .then(() => {
                     setTasks(prev => prev && prev.filter(task => task.id !== modal.taskId))
-                    setSaveError(null)
-                    setModal(null)
+                    handleCloseModal()
                 })
                 .catch(() => setSaveError({title: "Couldn't delete this task", message: "Please try again."}))
         }
+    }
+
+    function getErrorMessage(error: unknown): string {
+        return error instanceof ApiError && error.status === 400 ? error.message : "Please try again."
     }
 
     if (loadError) {
@@ -101,21 +126,25 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
                     return (<Column key={column.value} title={column.label}
                                     taskCount={columnTasks.length}>
                         {columnTasks.map(task => <TaskCard key={task.id} onSelect={() => handleEditTask(task.id)}
-                                                           task={task}/>)
+                                                           task={task}
+                                                           assignee={members.find(member => member.userId === task.assigneeId)}/>)
                         }
                     </Column>)
                 })}
                 {isModalOpen &&
                     <TaskModal task={selectedTask}
+                               members={members}
                                initialStatus={modal?.mode === 'create' ? modal.status : undefined}
                                onSave={handleSaveTask}
-                               onClose={() => setModal(null)}
+                               onClose={handleCloseModal}
                                onDelete={handleDeleteTask}
+                               error={saveError}
+                               onDismissError={() => setSaveError(null)}
                     />
                 }
 
             </main>
-            {saveError &&
+            {saveError && !isModalOpen &&
                 <div role="alert" className="board-error">
                     <div>
                         <strong>{saveError.title}</strong>

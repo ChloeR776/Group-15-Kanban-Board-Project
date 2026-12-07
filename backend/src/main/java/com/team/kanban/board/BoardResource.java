@@ -1,13 +1,19 @@
 package com.team.kanban.board;
 
+import com.team.kanban.authentication.CodeCheck;
+import com.team.kanban.authentication.CodeRequest;
 import com.team.kanban.authentication.CurrentUser;
 import com.team.kanban.authentication.RequiresVerifiedEmail;
+import com.team.kanban.authentication.TwoFactorResource;
+import com.team.kanban.authentication.TwoFactorService;
 import com.team.kanban.board.BoardDtos.BoardDetails;
 import com.team.kanban.board.BoardDtos.BoardSummary;
 import com.team.kanban.board.BoardDtos.BoardNameRequest;
 import com.team.kanban.common.ApiError;
+import com.team.kanban.user.User;
 import io.quarkus.security.Authenticated;
 import jakarta.inject.Inject;
+import jakarta.persistence.LockModeType;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -33,6 +39,9 @@ public class BoardResource {
 
 	@Inject
 	BoardAccess boardAccess;
+
+	@Inject
+	TwoFactorService twoFactorService;
 
 	@GET
 	public List<BoardSummary> listMyBoards() {
@@ -129,9 +138,23 @@ public class BoardResource {
 	@Path("/{boardId}")
 	@Transactional
 	@RequiresVerifiedEmail
-	public void deleteBoard(@PathParam("boardId") Long boardId) {
+	public Response deleteBoard(@PathParam("boardId") Long boardId, CodeRequest request) {
 		// Non-members get "Board not found" and other roles get "no permission"
 		boardAccess.require(boardId, BoardRole.OWNER);
+
+		// Owners with 2FA turned on must give a code before the board is deleted
+		User owner = User.findById(currentUser.id(), LockModeType.PESSIMISTIC_WRITE);
+		if (owner.totpEnabled) {
+			String code = request == null ? null : request.code();
+			if (code == null || code.isBlank()) {
+				throw ApiError.of(Status.BAD_REQUEST, "Enter the code from your authenticator app to delete this board.");
+			}
+			// Returned instead of thrown so the failed attempt is still counted towards the lockout
+			CodeCheck result = twoFactorService.check(owner, code, true);
+			if (result != CodeCheck.ACCEPTED) {
+				return TwoFactorResource.codeProblem(result);
+			}
+		}
 
 		// Remove rows that point at the board first, so the database allows the board delete
 		Board.getEntityManager()
@@ -140,5 +163,35 @@ public class BoardResource {
 				.executeUpdate();
 		BoardMember.delete("boardId", boardId);
 		Board.deleteById(boardId);
+		return Response.noContent().build();
+	}
+
+	public record LinksRequest(String presentationLink, String demoLink,
+							   String reportLink, String documentationLink) {}
+
+	@PUT
+	@Path("/{boardId}/links")
+	@Consumes(MediaType.APPLICATION_JSON)
+	@Transactional
+	public BoardDetails updateLinks(@PathParam("boardId") Long boardId, LinksRequest req) {
+		BoardMember membership = boardAccess.require(boardId, BoardRole.ADMIN);
+		Board board = Board.findById(boardId);
+		if (board == null) throw new NotFoundException();
+
+		board.presentationLink = clean(req.presentationLink());
+		board.demoLink = clean(req.demoLink());
+		board.reportLink = clean(req.reportLink());
+		board.documentationLink = clean(req.documentationLink());
+
+		return new BoardDetails(board.id, board.name, board.presentationLink, board.demoLink,
+				board.reportLink, board.documentationLink, membership.role);
+	}
+
+	private static String clean(String url) {
+		if (url == null || url.isBlank()) return null;
+		String trimmed = url.trim();
+		if (!trimmed.startsWith("http://") && !trimmed.startsWith("https://"))
+			throw new BadRequestException("Links must start with http:// or https://");
+		return trimmed;
 	}
 }
