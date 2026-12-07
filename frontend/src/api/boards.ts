@@ -1,3 +1,5 @@
+import { getCurrentUser } from "./authentication.ts";
+
 export type BoardRole = "GUEST" | "DEVELOPER" | "ADMIN" | "OWNER";
 
 export type BoardSummary = {
@@ -83,10 +85,8 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
 		throw new ApiError(body?.message ?? `Request failed (${response.status})`, response.status);
 	}
 
-	if (response.status === 204) {
-		return undefined as T;
-	}
-	return response.json();
+	const text = await response.text();
+	return (text ? JSON.parse(text) : undefined) as T;
 }
 
 export function getBoards(): Promise<BoardSummary[]> {
@@ -110,13 +110,28 @@ export function renameBoard(boardId: number, name: string): Promise<BoardSummary
 }
 
 // Deletes a board with its tasks and members; only the Owner is allowed
-export function deleteBoard(boardId: number): Promise<void> {
-	return request(`/boards/${boardId}`, { method: "DELETE" });
+// The code is only needed when the Owner has 2FA turned on
+export function deleteBoard(boardId: number, code?: string): Promise<void> {
+	return request(`/boards/${boardId}`, {
+		method: "DELETE",
+		body: code ? JSON.stringify({ code }) : undefined,
+	});
 }
 
-// Asks the user to confirm deleting a board; shared by the board list and Board settings
-export function confirmDeleteBoard(boardName: string): boolean {
-	return window.confirm(`Delete ${boardName}? This permanently removes all its tasks and members.`);
+// Asks the user to confirm deleting a board, and for their 2FA code if they have it turned on.
+// Shared by the board list and Board settings. Returns null if they cancel
+export async function confirmDeleteBoard(boardName: string): Promise<{ code?: string } | null> {
+	if (!window.confirm(`Delete ${boardName}? This permanently removes all its tasks and members.`)) {
+		return null;
+	}
+
+	const user = await getCurrentUser();
+	if (!user?.twoFactorEnabled) {
+		return {};
+	}
+
+	const code = window.prompt("Enter the 6-digit code from your authenticator app, or a backup code, to delete this board.");
+	return code === null ? null : { code: code.trim() };
 }
 
 export function getBoard(boardId: number): Promise<BoardDetails> {
@@ -149,5 +164,30 @@ export function transferOwnership(boardId: number, userId: number): Promise<Boar
 	return request(`/boards/${boardId}/members/transfer-ownership`, {
 		method: "POST",
 		body: JSON.stringify({ userId }),
+	});
+}
+
+export async function inviteMember(boardId: number, email: string): Promise<void> {
+	return request(`/boards/${boardId}/invitations`, {
+		method: "POST",
+		body: JSON.stringify({ email }),
+	});
+}
+
+export async function acceptInvitation(token: string): Promise<void> {
+	return request(`/invitations/${token}/accept`, {
+		method: "POST",
+	});
+}
+
+export type DeliverableLinks = Pick<
+	BoardDetails,
+	"presentationLink" | "demoLink" | "reportLink" | "documentationLink"
+>;
+
+export function updateDeliverableLinks(boardId: number, links: DeliverableLinks): Promise<BoardDetails> {
+	return request(`/boards/${boardId}/links`, {
+		method: "PUT",
+		body: JSON.stringify(links),
 	});
 }

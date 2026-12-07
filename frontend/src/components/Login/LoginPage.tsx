@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { InvalidCredentialsError, login, type User } from "../../api/authentication.ts";
 import PasswordInput from "../PasswordInput/PasswordInput.tsx";
+import TwoFactorLogin from "../TwoFactorLogin/TwoFactorLogin.tsx";
 import "./LoginPage.css";
 
 type LoginPageProps = {
@@ -13,6 +14,12 @@ function LoginPage({ onLogin, onShowSignUp }: LoginPageProps) {
 	const [password, setPassword] = useState("");
 	const [error, setError] = useState<string | null>(null);
 	const [submitting, setSubmitting] = useState(false);
+	const [needsCode, setNeedsCode] = useState(false);
+
+	function backToPassword() {
+		setNeedsCode(false);
+		setPassword("");
+	}
 
 	async function handleSubmit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
@@ -20,8 +27,12 @@ function LoginPage({ onLogin, onShowSignUp }: LoginPageProps) {
 		setSubmitting(true);
 
 		try {
-			const user = await login(email.trim(), password);
-			onLogin(user);
+			const result = await login(email.trim(), password);
+			if (result.status === "twoFactorRequired") {
+				setNeedsCode(true);
+			} else {
+				onLogin(result.user);
+			}
 		} catch (err) {
 			if (err instanceof InvalidCredentialsError) {
 				setError(err.message);
@@ -32,6 +43,14 @@ function LoginPage({ onLogin, onShowSignUp }: LoginPageProps) {
 		} finally {
 			setSubmitting(false);
 		}
+	}
+
+	if (needsCode) {
+		return (
+			<main className="login-page">
+				<TwoFactorLogin onLogin={onLogin} onCancel={backToPassword} />
+			</main>
+		);
 	}
 
 	return (

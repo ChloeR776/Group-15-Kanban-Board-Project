@@ -4,6 +4,8 @@ import com.team.kanban.task.TaskDtos.TaskResponse;
 import com.team.kanban.task.TaskDtos.UpdateTaskRequest;
 import com.team.kanban.task.TaskDtos.CreateTaskRequest;
 import io.quarkus.security.Authenticated;
+import io.smallrye.common.annotation.Blocking;
+import io.smallrye.mutiny.Multi;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
@@ -24,6 +26,14 @@ public class TaskResource {
     public List<TaskResponse> getTasks(@PathParam("boardId") Long boardId) {
         List<Task> taskList = taskService.getTasksForBoard(boardId);
         return taskList.stream().map(this::mapTaskToDto).toList();
+    }
+
+    @GET
+    @Path("/changes")
+    @Produces(MediaType.SERVER_SENT_EVENTS)
+    @Blocking
+    public Multi<Long> getBoardChanges(@PathParam("boardId") Long boardId) {
+        return taskService.getChangesForBoard(boardId);
     }
 
     @POST

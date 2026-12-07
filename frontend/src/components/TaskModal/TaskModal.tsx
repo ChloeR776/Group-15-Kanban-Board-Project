@@ -1,25 +1,32 @@
 import type {AiTool, Task, TaskStatus, TaskType, UpdateTaskRequest} from "../../types/task.ts";
-import {useEffect, useRef, type SubmitEvent} from "react";
+import {useEffect, useRef, type SubmitEvent, useState} from "react";
 import './TaskModal.css'
 import {AI_TOOL_OPTIONS, STATUS_OPTIONS, TYPE_OPTIONS} from "../../types/taskOptions.ts";
 import {formatDateLong} from "../../helpers/date.ts";
+import type {BoardMember} from "../../api/boards.ts";
 
 type TaskModalProps = {
     task?: Task;
     initialStatus?: TaskStatus;
+    members?: BoardMember[];
     onClose: () => void;
-    onSave: (taskInput: UpdateTaskRequest) => void;
+    onSave: (taskInput: UpdateTaskRequest) => Promise<void>;
     onDelete?: () => void;
+    error?: { title: string, message: string } | null;
+    onDismissError?: () => void;
 }
 
-function TaskModal({task, initialStatus, onClose, onSave, onDelete}: TaskModalProps) {
+function TaskModal({task, initialStatus, members = [], onClose, onSave, onDelete, error, onDismissError}: TaskModalProps) {
     const modalRef = useRef<HTMLDialogElement>(null);
+    const [isSaving, setIsSaving] = useState(false);
+    const [versionBeforeChange] = useState(task?.version)
+
 
     useEffect(() => {
         modalRef.current?.showModal();
     }, [])
 
-    function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault()
         const formData = new FormData(e.currentTarget)
 
@@ -40,15 +47,31 @@ function TaskModal({task, initialStatus, onClose, onSave, onDelete}: TaskModalPr
             dueDate: getFormDataText('dueDate'),
             context: getFormDataText('context'),
             aiToolUsed: formData.get('aiToolUsed') as AiTool || null,
-            assigneeId: task?.assigneeId ?? null,
-            version: task?.version ?? 0
+            // An empty value means Unassigned
+            assigneeId: formData.get('assigneeId') ? Number(formData.get('assigneeId')) : null,
+            version: versionBeforeChange ?? 0
         }
-        onSave(taskInput)
-        onClose()
+        setIsSaving(true)
+        try {
+            await onSave(taskInput)
+            onClose()
+        } catch {
+            // Keep the modal open so that the user can fix the error.
+        } finally {
+            setIsSaving(false)
+        }
+
     }
 
     return (
         <dialog ref={modalRef} onClose={onClose} className="task-modal">
+            {error && <div role="alert" className="board-error">
+                <div>
+                    <strong>{error.title}</strong>
+                    <p>{error.message}</p>
+                </div>
+                <button type="button" onClick={onDismissError}>×</button>
+            </div>}
             <form onSubmit={handleSubmit}>
                 <header className="task-modal-header">
                     <div className="task-modal-title">
@@ -57,7 +80,6 @@ function TaskModal({task, initialStatus, onClose, onSave, onDelete}: TaskModalPr
                     </div>
                     <button type="button" onClick={onClose} aria-label="Close">×</button>
                 </header>
-
                 <div className="task-modal-body">
                     <div className="task-modal-details">
                         <label>
@@ -80,7 +102,11 @@ function TaskModal({task, initialStatus, onClose, onSave, onDelete}: TaskModalPr
 
                         <label className="task-modal-divider">
                             Hand off to...
-                            <select name="assigneeId"></select>
+                            <select name="assigneeId" defaultValue={task?.assigneeId ?? ''}>
+                                <option value="">Unassigned</option>
+                                {members.map(member =>
+                                    <option key={member.userId} value={member.userId}>{member.username}</option>)}
+                            </select>
                         </label>
 
                         <div className="task-modal-row">
@@ -115,10 +141,11 @@ function TaskModal({task, initialStatus, onClose, onSave, onDelete}: TaskModalPr
                     </div>
                 </div>
                 <footer className="task-modal-footer">
-                    {task && onDelete && <button type="button" className="task-modal-delete" onClick={onDelete}>Delete task</button>}
+                    {task && onDelete &&
+                        <button type="button" className="task-modal-delete" onClick={onDelete}>Delete task</button>}
                     <div className="task-modal-actions">
                         <button type="button" onClick={onClose}>Cancel</button>
-                        <button type="submit" className="task-modal-save">Save</button>
+                        <button type="submit" className="task-modal-save" disabled={isSaving}>Save</button>
                     </div>
                 </footer>
             </form>
