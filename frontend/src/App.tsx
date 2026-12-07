@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import DarkMode from "./components/DarkMode/DarkMode.tsx";
 import BoardList from "./components/BoardList/BoardList.tsx";
 import BoardPage from "./components/BoardPage/BoardPage.tsx";
@@ -7,7 +7,9 @@ import SignUpPage from "./components/SignUp/SignUpPage.tsx";
 import AccountButton from "./components/AccountButton/AccountButton.tsx";
 import AccountPage from "./components/AccountPage/AccountPage.tsx";
 import ResetPassword from "./components/ResetPassword/ResetPassword.tsx";
+import VerifyEmailBanner, { type VerificationResult } from "./components/VerifyEmailBanner/VerifyEmailBanner.tsx";
 import { getCurrentUser, logout, type User } from "./api/authentication.ts";
+import { confirmEmail, VerificationLinkInvalidError } from "./api/emailVerification.ts";
 import { acceptInvitation } from "./api/boards.ts";
 import { ApiError } from "./api/boards.ts";
 
@@ -30,9 +32,30 @@ function App() {
 		return null;
 	});
 	const [loginNotice, setLoginNotice] = useState<string | null>(null);
+	const [verificationResult, setVerificationResult] = useState<VerificationResult | null>(null);
+	const sessionCheckStarted = useRef(false);
 
 	useEffect(() => {
-		getCurrentUser()
+		if (sessionCheckStarted.current) return;
+		sessionCheckStarted.current = true;
+
+		const match = window.location.pathname.match(/^\/verify-email\/([^/]+)$/);
+		if (match) {
+			window.history.replaceState(null, "", "/");
+		}
+		const verifying = match
+			? confirmEmail(match[1])
+					.then(() => setVerificationResult({ verified: true, message: "Your email address is verified." }))
+					.catch((err) =>
+						setVerificationResult({
+							verified: false,
+							message: err instanceof VerificationLinkInvalidError ? err.message : "Couldn't reach the server to verify your email. Please try again.",
+						}),
+					)
+			: Promise.resolve();
+
+		verifying
+			.then(getCurrentUser)
 			.then(setUser)
 			.finally(() => setCheckingSession(false));
 	}, []);
@@ -105,6 +128,15 @@ function App() {
 		);
 	}
 
+	const verifyBanner = (
+		<VerifyEmailBanner
+			email={user?.email}
+			needsVerifying={user !== null && user.emailVerified === false}
+			result={verificationResult}
+			onDismissResult={() => setVerificationResult(null)}
+		/>
+	);
+
 	return (
 		<div>
 			<DarkMode />
@@ -114,6 +146,7 @@ function App() {
 					<button className="button" onClick={handleLogout}>
 						Log out ({user.username})
 					</button>
+					{!showingAccount && selectedBoardId === null && verifyBanner}
 					{showingAccount ? (
 						<AccountPage user={user} onBack={() => setShowingAccount(false)} onUserChange={setUser} />
 					) : selectedBoardId === null ? (
@@ -130,14 +163,17 @@ function App() {
 			) : showingSignUp ? (
 				<SignUpPage onSignUp={setUser} onShowLogin={() => setShowingSignUp(false)} />
 			) : (
-				<LoginPage
-					onLogin={(signedInUser) => {
-						setLoginNotice(null);
-						setUser(signedInUser);
-					}}
-					onShowSignUp={() => setShowingSignUp(true)}
-					notice={loginNotice}
-				/>
+				<>
+					{verifyBanner}
+					<LoginPage
+						onLogin={(signedInUser) => {
+							setLoginNotice(null);
+							setUser(signedInUser);
+						}}
+						onShowSignUp={() => setShowingSignUp(true)}
+						notice={loginNotice}
+					/>
+				</>
 			)}
 		</div>
 	);

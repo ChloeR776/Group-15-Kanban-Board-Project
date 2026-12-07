@@ -21,14 +21,8 @@ import jakarta.ws.rs.core.NewCookie;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.Base64;
-import java.util.HexFormat;
 import java.util.Map;
 import java.util.regex.Pattern;
 
@@ -42,7 +36,6 @@ public class PasswordResetResource {
 	private static final Duration RESEND_WAIT = Duration.ofMinutes(1);
 	private static final Pattern EMAIL_FORMAT = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
 	private static final String INVALID_LINK = "This reset link is invalid or has expired. Please request a new one.";
-	private static final SecureRandom RANDOM = new SecureRandom();
 
 	@Inject
 	TwoFactorService twoFactorService;
@@ -61,10 +54,10 @@ public class PasswordResetResource {
 		User user = User.findByEmail(email);
 		if (user != null && !PasswordReset.requestedRecently(user.userId, LocalDateTime.now().minus(RESEND_WAIT))) {
 			PasswordReset.deleteForUser(user.userId);
-			String token = newToken();
+			String token = SecureTokens.newToken();
 			PasswordReset reset = new PasswordReset();
 			reset.userId = user.userId;
-			reset.tokenHash = sha256(token);
+			reset.tokenHash = SecureTokens.sha256(token);
 			reset.expiresAt = LocalDateTime.now().plus(LINK_LIFETIME);
 			reset.persist();
 			resetRequests.fire(new PasswordResetRequestedEvent(user.userEmail, token));
@@ -139,25 +132,10 @@ public class PasswordResetResource {
 		if (token == null || token.isBlank()) {
 			throw ApiError.of(Status.NOT_FOUND, INVALID_LINK);
 		}
-		PasswordReset reset = PasswordReset.findByTokenHash(sha256(token));
+		PasswordReset reset = PasswordReset.findByTokenHash(SecureTokens.sha256(token));
 		if (reset == null || !reset.isUsable()) {
 			throw ApiError.of(Status.NOT_FOUND, INVALID_LINK);
 		}
 		return reset;
-	}
-
-	private static String newToken() {
-		byte[] bytes = new byte[32];
-		RANDOM.nextBytes(bytes);
-		return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-	}
-
-	private static String sha256(String value) {
-		try {
-			byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
-			return HexFormat.of().formatHex(digest);
-		} catch (NoSuchAlgorithmException e) {
-			throw new IllegalStateException(e);
-		}
 	}
 }
