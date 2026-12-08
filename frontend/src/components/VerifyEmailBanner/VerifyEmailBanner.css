@@ -1,0 +1,42 @@
+.verify-banner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	clear: both;
+	width: calc(100% - 32px);
+	max-width: 688px;
+	margin: 16px auto 0;
+	padding: 12px 16px;
+	color: var(--text);
+	background-color: var(--column);
+	border: 1px solid var(--border);
+	border-left-width: 6px;
+	border-radius: 6px;
+	box-sizing: border-box;
+}
+
+.verify-banner-problem {
+	border-left-color: #b26a00;
+}
+
+.verify-banner-success {
+	border-left-color: #1b7f3b;
+}
+
+.verify-banner-text {
+	margin: 0;
+	font-size: 15px;
+}
+
+.verify-banner-text + .verify-banner-text {
+	margin-top: 6px;
+}
+
+.verify-banner-error {
+	color: #b3261e;
+}
+
+.dark-mode .verify-banner-error {
+	color: #ff8a80;
+}

@@ -143,6 +143,41 @@ Testing: Check Testing & CI/CD in Wiki
 
 ---
 
+## Running Locally
+
+You will need Docker Desktop, Java 21 and Node.js installed.
+
+1. Start the database and mail server from the project folder:
+
+   ```
+   docker compose up -d
+   ```
+
+   This runs MariaDB on port 3306 and Mailpit on port 1025. Emails the app sends, such as board invites, are caught by Mailpit instead of being delivered, and can be read at http://localhost:8025.
+
+2. Start the backend from the `backend` folder:
+
+   ```
+   ./gradlew quarkusDev
+   ```
+
+   The database tables are created automatically on first start. The backend runs on http://localhost:8080.
+
+3. Start the frontend from the `frontend` folder:
+
+   ```
+   npm install
+   npm run dev
+   ```
+
+   Open http://localhost:5173 and create an account to get started.
+
+To run the tests, keep Docker running and use `./gradlew test` in `backend` and `npx vitest run` in `frontend`. The backend tests use a separate `kanban_test` database, which Docker sets up for you.
+
+To stop the database and mail server, run `docker compose down`. Your data is kept for next time. To wipe it and start fresh, run `docker compose down -v`.
+
+---
+
 ## Assumptions Made
 
 Firstly we assumed that users would need access to multiple Kanban boards as they may be on multiple projects. This meant we had to implement a system so that users could be a part of multiple boards.
