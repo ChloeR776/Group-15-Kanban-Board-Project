@@ -15,6 +15,9 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.core.Response;
 
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Objects;
 
@@ -50,6 +53,9 @@ public class TaskService {
         if (createdTask.status == null) {
             createdTask.status = DEFAULT_STATUS;
         }
+        if (hasAiContext(createdTask)) {
+            createdTask.aiContextUpdatedAt = now();
+        }
         createdTask.persist();
         taskChangedEvent.fire(new TaskChangedEvent(boardId));
         return createdTask;
@@ -62,9 +68,29 @@ public class TaskService {
         if (!Objects.equals(taskToUpdate.assigneeId, taskRequest.assigneeId())) {
             validateAssignee(boardId, taskRequest.assigneeId());
         }
+
+        boolean aiContextChanged =
+                !Objects.equals(blankToNull(taskToUpdate.context), blankToNull(taskRequest.context()))
+                        || !Objects.equals(blankToNull(taskToUpdate.aiToolUsed), blankToNull(taskRequest.aiToolUsed()));
+
+
         Task updatedTask = applyFields(taskToUpdate, taskRequest);
         taskChangedEvent.fire(new TaskChangedEvent(boardId));
+
+        if (aiContextChanged) {
+            // clearing both fields clears the timestamp too
+            taskToUpdate.aiContextUpdatedAt = hasAiContext(taskToUpdate) ? now() : null;
+        }
         return updatedTask;
+    }
+
+
+    private static boolean hasAiContext(Task task) {
+        return blankToNull(task.context) != null || blankToNull(task.aiToolUsed) != null;
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value;
     }
 
     @Transactional
@@ -72,6 +98,10 @@ public class TaskService {
         Task taskToDelete = getTaskOnBoard(boardId, taskId);
         taskToDelete.delete();
         taskChangedEvent.fire(new TaskChangedEvent(boardId));
+    }
+
+    private static LocalDateTime now() {
+        return LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.SECONDS);
     }
 
     private Task applyFields(Task task, TaskFields taskRequest) {
