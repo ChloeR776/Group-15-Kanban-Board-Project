@@ -1,6 +1,7 @@
 import type {AiTool, Task, TaskStatus, TaskType, UpdateTaskRequest} from "../../types/task.ts";
 import {useEffect, useRef, type SubmitEvent, useState} from "react";
 import './TaskModal.css'
+import AiContextTimestamp from "../AiContextTimestamp/AiContextTimestamp.tsx";
 import {AI_TOOL_OPTIONS, STATUS_OPTIONS, TYPE_OPTIONS} from "../../types/taskOptions.ts";
 import {formatDateLong} from "../../helpers/date.ts";
 import type {BoardMember} from "../../api/boards.ts";
@@ -49,7 +50,9 @@ function TaskModal({task, initialStatus, members = [], onClose, onSave, onDelete
             aiToolUsed: formData.get('aiToolUsed') as AiTool || null,
             // An empty value means Unassigned
             assigneeId: formData.get('assigneeId') ? Number(formData.get('assigneeId')) : null,
-            version: versionBeforeChange ?? 0
+            version: versionBeforeChange ?? 0,
+            aiContextUpdatedAt: getFormDataText('aiContextUpdatedAt')
+
         }
         setIsSaving(true)
         try {
@@ -138,6 +141,7 @@ function TaskModal({task, initialStatus, members = [], onClose, onSave, onDelete
                                     <option key={option.value} value={option.value}>{option.label}</option>)}
                             </select>
                         </label>
+                        <AiContextTimestamp updatedAt={task?.aiContextUpdatedAt ?? ''} />
                     </div>
                 </div>
                 <footer className="task-modal-footer">

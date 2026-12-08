@@ -47,4 +47,7 @@ public class Task extends PanacheEntityBase {
     @Version
     @Column(name = "taskVersion")
     public Long version;
+
+    @Column(name = "aiContextUpdatedAt")
+    public LocalDateTime aiContextUpdatedAt;
 }

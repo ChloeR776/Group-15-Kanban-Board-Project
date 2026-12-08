@@ -66,7 +66,8 @@ public class TaskResource {
                 task.dueDate == null ? null : task.dueDate.toLocalDate(),
                 task.context, task.aiToolUsed,
                 task.type, task.assigneeId,
-                task.version
+                task.version,
+                task.aiContextUpdatedAt
         );
     }
 
