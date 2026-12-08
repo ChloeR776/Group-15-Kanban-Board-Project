@@ -76,6 +76,13 @@ FR29: Task cards must indicate their due state (overdue, due today, upcoming or 
 
 FR30: The board must have a dark mode for users who find it more comfortable to look at.
 
+##### Board Management: #####
+FR31: The system must allow users to create a new board.  (MVP) 
+
+FR32: The system must allow users to edit an existing board. (MVP) 
+
+FR33: The system must allow users to delete a board. (MVP)
+
 ### Non-Functional Requirements ###
 
 #### Accessibility ####
