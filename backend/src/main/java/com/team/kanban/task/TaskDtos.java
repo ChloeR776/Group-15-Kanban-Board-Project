@@ -38,7 +38,7 @@ public final class TaskDtos {
 
     public record TaskResponse(Long id, String title, String status, String description, LocalDateTime creationDate,
                                LocalDate dueDate, String context, String aiToolUsed, String type, Long assigneeId,
-                               Long version) {
+                               Long version, LocalDateTime aiContextUpdatedAt) {
     }
 
     public record UpdateTaskRequest(@NotBlank @Size(max = MAX_TITLE_LENGTH) String title,

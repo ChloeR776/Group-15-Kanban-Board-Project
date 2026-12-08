@@ -192,3 +192,9 @@
     gap: 12px;
     margin-left: auto;
 }
+
+.ai-context-timestamp {
+    margin: 4px 0 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
