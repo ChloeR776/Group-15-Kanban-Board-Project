@@ -4,6 +4,7 @@ import './TaskModal.css'
 import AiContextTimestamp from "../AiContextTimestamp/AiContextTimestamp.tsx";
 import {AI_TOOL_OPTIONS, STATUS_OPTIONS, TYPE_OPTIONS} from "../../types/taskOptions.ts";
 import {formatDateLong} from "../../helpers/date.ts";
+import {CONTEXT_TEMPLATE, isUnchangedTemplate} from "../../helpers/contextTemplate.ts";
 import type {BoardMember} from "../../api/boards.ts";
 
 type TaskModalProps = {
@@ -17,15 +18,43 @@ type TaskModalProps = {
     onDismissError?: () => void;
 }
 
+type CopyNotice = { copied: boolean, message: string }
+
+const COPY_NOTICE_DURATION = 3000
+
 function TaskModal({task, initialStatus, members = [], onClose, onSave, onDelete, error, onDismissError}: TaskModalProps) {
     const modalRef = useRef<HTMLDialogElement>(null);
     const [isSaving, setIsSaving] = useState(false);
     const [versionBeforeChange] = useState(task?.version)
+    const contextRef = useRef<HTMLTextAreaElement>(null);
+    const [copyNotice, setCopyNotice] = useState<CopyNotice | null>(null);
+
+    useEffect(() => {
+        if (!copyNotice) {
+            return
+        }
+        const timer = setTimeout(() => setCopyNotice(null), COPY_NOTICE_DURATION)
+        return () => clearTimeout(timer)
+    }, [copyNotice])
 
 
     useEffect(() => {
         modalRef.current?.showModal();
     }, [])
+
+    async function copyContext() {
+        const context = contextRef.current?.value.trim() ?? ''
+        if (context === '' || isUnchangedTemplate(context)) {
+            setCopyNotice({copied: false, message: "There's no context to copy yet."})
+            return
+        }
+        try {
+            await navigator.clipboard.writeText(context)
+            setCopyNotice({copied: true, message: 'Context copied to clipboard.'})
+        } catch {
+            setCopyNotice({copied: false, message: "Couldn't copy the context. Select the text and copy it yourself."})
+        }
+    }
 
     async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault()
@@ -33,6 +62,11 @@ function TaskModal({task, initialStatus, members = [], onClose, onSave, onDelete
 
         function getFormDataText(name: string): string | null {
             return String(formData.get(name)).trim() || null
+        }
+
+        function getContextText(): string | null {
+            const context = getFormDataText('context')
+            return context === null || isUnchangedTemplate(context) ? null : context
         }
 
         const title = getFormDataText('title')
@@ -46,7 +80,7 @@ function TaskModal({task, initialStatus, members = [], onClose, onSave, onDelete
             type: formData.get('type') as TaskType,
             description: getFormDataText('description'),
             dueDate: getFormDataText('dueDate'),
-            context: getFormDataText('context'),
+            context: getContextText(),
             aiToolUsed: formData.get('aiToolUsed') as AiTool || null,
             // An empty value means Unassigned
             assigneeId: formData.get('assigneeId') ? Number(formData.get('assigneeId')) : null,
@@ -130,8 +164,14 @@ function TaskModal({task, initialStatus, members = [], onClose, onSave, onDelete
                     <div className="task-modal-context">
                         <label className="task-modal-context-field">
                             Context
-                            <textarea defaultValue={task?.context ?? ''} name="context"/>
+                            <textarea defaultValue={task ? task.context ?? '' : CONTEXT_TEMPLATE} name="context" ref={contextRef}/>
                         </label>
+                        <button type="button" className="task-modal-copy" onClick={copyContext}>Copy context</button>
+                        {copyNotice &&
+                            <p role={copyNotice.copied ? 'status' : 'alert'}
+                               className={copyNotice.copied ? 'copy-notice' : 'copy-notice copy-notice-failed'}>
+                                {copyNotice.message}
+                            </p>}
                         <label>
 
                             <span> AI tool<span className="task-modal-hint"> (optional)</span></span>

@@ -1,6 +1,6 @@
 import type {Task} from "../../types/task.ts";
 import {describe, expect, it, vi} from "vitest";
-import {fireEvent, render, screen} from "@testing-library/react";
+import {act, fireEvent, render, screen} from "@testing-library/react";
 import '@testing-library/jest-dom/vitest'
 import TaskModal from "./TaskModal.tsx";
 import type {BoardMember} from "../../api/boards.ts";
@@ -16,7 +16,9 @@ const testTask: Task = {
     context: null,
     aiToolUsed: null,
     assigneeId: null,
-    version: 0
+    version: 0,
+    aiContextUpdatedAt: null,
+    position: 0
 
 }
 
@@ -120,5 +122,129 @@ describe('TaskModal', () => {
         fireEvent.click(screen.getByRole('button', {name: 'Save'}))
         // Then the task is saved with no assignee
         expect(onSave).toHaveBeenCalledWith(expect.objectContaining({assigneeId: null}))
+    });
+
+    it('should pre-fill the context of a new task with the template headings', () => {
+        // Given there is no existing task
+        // When the task modal is displayed
+        render(<TaskModal onClose={() => {
+        }} onSave={() => {
+        }}/>)
+        // Then the context field shows each template heading
+        const context = (screen.getByLabelText('Context') as HTMLTextAreaElement).value
+        for (const heading of ['Background:', 'Constraints:', 'Tried so far:', 'Outcome:', 'Pick up:']) {
+            expect(context).toContain(heading)
+        }
+    });
+
+    it('should not pre-fill the context of an existing task', () => {
+        // Given an existing task with no context
+        // When the task modal is displayed
+        render(<TaskModal task={testTask} onClose={() => {
+        }} onSave={() => {
+        }}/>)
+        // Then the context field is empty
+        expect(screen.getByLabelText('Context')).toHaveValue('')
+    });
+
+    it('should save no context when the template is left unchanged', () => {
+        // Given a new task with the template untouched
+        const onSave = vi.fn()
+        render(<TaskModal onClose={() => {
+        }} onSave={onSave}/>)
+        // When the user gives it a title and clicks Save
+        fireEvent.change(screen.getByLabelText(/Title/), {target: {value: 'New task'}})
+        fireEvent.click(screen.getByRole('button', {name: 'Save'}))
+        // Then the task is saved with no context
+        expect(onSave).toHaveBeenCalledWith(expect.objectContaining({context: null}))
+    });
+
+    it('should save the context when the template is filled in', () => {
+        // Given a new task
+        const onSave = vi.fn()
+        render(<TaskModal onClose={() => {
+        }} onSave={onSave}/>)
+        // When the user fills in the background and clicks Save
+        fireEvent.change(screen.getByLabelText(/Title/), {target: {value: 'New task'}})
+        fireEvent.change(screen.getByLabelText('Context'), {target: {value: 'Background: login is slow\n\nConstraints:'}})
+        fireEvent.click(screen.getByRole('button', {name: 'Save'}))
+        // Then the filled in context is saved
+        expect(onSave).toHaveBeenCalledWith(expect.objectContaining({context: 'Background: login is slow\n\nConstraints:'}))
+    });
+
+    it('should copy the context to the clipboard and confirm it', async () => {
+        // Given a task with some context
+        const writeText = vi.fn().mockResolvedValue(undefined)
+        Object.defineProperty(navigator, 'clipboard', {value: {writeText}, configurable: true})
+        render(<TaskModal task={{...testTask, context: 'Background: slow login'}} onClose={() => {
+        }} onSave={() => {
+        }}/>)
+        // When the user clicks Copy context
+        fireEvent.click(screen.getByRole('button', {name: 'Copy context'}))
+        // Then the context is copied and a confirmation shows
+        expect(await screen.findByRole('status')).toHaveTextContent('Context copied to clipboard.')
+        expect(writeText).toHaveBeenCalledWith('Background: slow login')
+    });
+
+    it('should copy context the user has just typed', async () => {
+        // Given a task being edited
+        const writeText = vi.fn().mockResolvedValue(undefined)
+        Object.defineProperty(navigator, 'clipboard', {value: {writeText}, configurable: true})
+        render(<TaskModal task={testTask} onClose={() => {
+        }} onSave={() => {
+        }}/>)
+        // When the user types some context and clicks Copy context before saving
+        fireEvent.change(screen.getByLabelText('Context'), {target: {value: 'Tried so far: restarting'}})
+        fireEvent.click(screen.getByRole('button', {name: 'Copy context'}))
+        // Then the typed context is copied
+        await screen.findByRole('status')
+        expect(writeText).toHaveBeenCalledWith('Tried so far: restarting')
+    });
+
+    it('should show an error when copying fails', async () => {
+        // Given the browser blocks clipboard access
+        const writeText = vi.fn().mockRejectedValue(new Error('Blocked'))
+        Object.defineProperty(navigator, 'clipboard', {value: {writeText}, configurable: true})
+        render(<TaskModal task={{...testTask, context: 'Background: slow login'}} onClose={() => {
+        }} onSave={() => {
+        }}/>)
+        // When the user clicks Copy context
+        fireEvent.click(screen.getByRole('button', {name: 'Copy context'}))
+        // Then an error explains it wasn't copied
+        expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't copy the context.")
+    });
+
+    it('should not copy an empty context', async () => {
+        // Given a task with no context
+        const writeText = vi.fn().mockResolvedValue(undefined)
+        Object.defineProperty(navigator, 'clipboard', {value: {writeText}, configurable: true})
+        render(<TaskModal task={testTask} onClose={() => {
+        }} onSave={() => {
+        }}/>)
+        // When the user clicks Copy context
+        fireEvent.click(screen.getByRole('button', {name: 'Copy context'}))
+        // Then nothing is copied and the user is told why
+        expect(await screen.findByRole('alert')).toHaveTextContent("There's no context to copy yet.")
+        expect(writeText).not.toHaveBeenCalled()
+    });
+
+    it('should hide the confirmation after a few seconds', async () => {
+        // Given the context has just been copied
+        vi.useFakeTimers()
+        Object.defineProperty(navigator, 'clipboard', {value: {writeText: vi.fn().mockResolvedValue(undefined)}, configurable: true})
+        render(<TaskModal task={{...testTask, context: 'Background: slow login'}} onClose={() => {
+        }} onSave={() => {
+        }}/>)
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', {name: 'Copy context'}))
+        })
+        expect(screen.getByRole('status')).toBeInTheDocument()
+        // When three seconds pass
+        act(() => {
+            vi.advanceTimersByTime(3000)
+        })
+        // Then the confirmation is gone
+        expect(screen.queryByRole('status')).not.toBeInTheDocument()
+        vi.useRealTimers()
     });
 });
