@@ -184,6 +184,17 @@ To run the tests, keep Docker running and use `./gradlew test` in `backend` and 
 To stop the database and mail server, run `docker compose down`. Your data is kept for next time. To wipe it and start fresh, run `docker compose down -v`.
 
 ---
+## Test Accounts
+
+Use these accounts to log in when running the app locally:
+
+| Role      | Email                  | Password  |
+|-----------|------------------------|-----------|
+| Owner     | testEmail@test.com     | Test      |
+| Admin     | testAdmin@test.com     | Admin     |
+| Developer | testDeveloper@test.com | Developer |
+| Guest     | testUser@test.com      | Guest     |
+---
 
 ## Assumptions Made
 
