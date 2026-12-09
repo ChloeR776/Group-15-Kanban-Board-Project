@@ -4,6 +4,7 @@ import './TaskModal.css'
 import AiContextTimestamp from "../AiContextTimestamp/AiContextTimestamp.tsx";
 import {AI_TOOL_OPTIONS, STATUS_OPTIONS, TYPE_OPTIONS} from "../../types/taskOptions.ts";
 import {formatDateLong} from "../../helpers/date.ts";
+import {CONTEXT_TEMPLATE, isUnchangedTemplate} from "../../helpers/contextTemplate.ts";
 import type {BoardMember} from "../../api/boards.ts";
 
 type TaskModalProps = {
@@ -35,6 +36,11 @@ function TaskModal({task, initialStatus, members = [], onClose, onSave, onDelete
             return String(formData.get(name)).trim() || null
         }
 
+        function getContextText(): string | null {
+            const context = getFormDataText('context')
+            return context === null || isUnchangedTemplate(context) ? null : context
+        }
+
         const title = getFormDataText('title')
         if (title === null) {
             return
@@ -46,7 +52,7 @@ function TaskModal({task, initialStatus, members = [], onClose, onSave, onDelete
             type: formData.get('type') as TaskType,
             description: getFormDataText('description'),
             dueDate: getFormDataText('dueDate'),
-            context: getFormDataText('context'),
+            context: getContextText(),
             aiToolUsed: formData.get('aiToolUsed') as AiTool || null,
             // An empty value means Unassigned
             assigneeId: formData.get('assigneeId') ? Number(formData.get('assigneeId')) : null,
@@ -130,7 +136,7 @@ function TaskModal({task, initialStatus, members = [], onClose, onSave, onDelete
                     <div className="task-modal-context">
                         <label className="task-modal-context-field">
                             Context
-                            <textarea defaultValue={task?.context ?? ''} name="context"/>
+                            <textarea defaultValue={task ? task.context ?? '' : CONTEXT_TEMPLATE} name="context"/>
                         </label>
                         <label>
 

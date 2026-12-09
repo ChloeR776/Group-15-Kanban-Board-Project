@@ -121,4 +121,52 @@ describe('TaskModal', () => {
         // Then the task is saved with no assignee
         expect(onSave).toHaveBeenCalledWith(expect.objectContaining({assigneeId: null}))
     });
+
+    it('should pre-fill the context of a new task with the template headings', () => {
+        // Given there is no existing task
+        // When the task modal is displayed
+        render(<TaskModal onClose={() => {
+        }} onSave={() => {
+        }}/>)
+        // Then the context field shows each template heading
+        const context = (screen.getByLabelText('Context') as HTMLTextAreaElement).value
+        for (const heading of ['Background:', 'Constraints:', 'Tried so far:', 'Outcome:', 'Pick up:']) {
+            expect(context).toContain(heading)
+        }
+    });
+
+    it('should not pre-fill the context of an existing task', () => {
+        // Given an existing task with no context
+        // When the task modal is displayed
+        render(<TaskModal task={testTask} onClose={() => {
+        }} onSave={() => {
+        }}/>)
+        // Then the context field is empty
+        expect(screen.getByLabelText('Context')).toHaveValue('')
+    });
+
+    it('should save no context when the template is left unchanged', () => {
+        // Given a new task with the template untouched
+        const onSave = vi.fn()
+        render(<TaskModal onClose={() => {
+        }} onSave={onSave}/>)
+        // When the user gives it a title and clicks Save
+        fireEvent.change(screen.getByLabelText(/Title/), {target: {value: 'New task'}})
+        fireEvent.click(screen.getByRole('button', {name: 'Save'}))
+        // Then the task is saved with no context
+        expect(onSave).toHaveBeenCalledWith(expect.objectContaining({context: null}))
+    });
+
+    it('should save the context when the template is filled in', () => {
+        // Given a new task
+        const onSave = vi.fn()
+        render(<TaskModal onClose={() => {
+        }} onSave={onSave}/>)
+        // When the user fills in the background and clicks Save
+        fireEvent.change(screen.getByLabelText(/Title/), {target: {value: 'New task'}})
+        fireEvent.change(screen.getByLabelText('Context'), {target: {value: 'Background: login is slow\n\nConstraints:'}})
+        fireEvent.click(screen.getByRole('button', {name: 'Save'}))
+        // Then the filled in context is saved
+        expect(onSave).toHaveBeenCalledWith(expect.objectContaining({context: 'Background: login is slow\n\nConstraints:'}))
+    });
 });
