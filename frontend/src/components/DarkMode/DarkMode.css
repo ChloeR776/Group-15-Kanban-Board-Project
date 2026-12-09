@@ -14,6 +14,8 @@
     --border-input: #717c99;
     --danger: #f87171;
     --danger-hover: #fca5a5;
+    --warning: #fbbf24;
+    --success: #4ade80;
     --bg-input: #0b0a1f;
     --bg-context: #1b1940
 }
@@ -33,6 +35,8 @@
     --primary-hover: #1e3fa8;
     --danger-hover: #b91c1c;
     --danger: #da2323;
+    --warning: #b45309;
+    --success: #15803d;
     --text-muted: #64748b;
     --bg-input: #ffffff;
     --bg-context: #f8fafc

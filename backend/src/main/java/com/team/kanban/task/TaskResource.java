@@ -3,11 +3,13 @@ package com.team.kanban.task;
 import com.team.kanban.task.TaskDtos.TaskResponse;
 import com.team.kanban.task.TaskDtos.UpdateTaskRequest;
 import com.team.kanban.task.TaskDtos.CreateTaskRequest;
+import com.team.kanban.task.TaskDtos.MoveTaskRequest;
 import io.quarkus.security.Authenticated;
 import io.smallrye.common.annotation.Blocking;
 import io.smallrye.mutiny.Multi;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import org.jboss.resteasy.reactive.ResponseStatus;
@@ -50,6 +52,12 @@ public class TaskResource {
         return mapTaskToDto(updatedTask);
     }
 
+    @PUT
+    @Path("/{taskId}/position")
+    public List<TaskResponse> moveTask(@PathParam("boardId") Long boardId, @PathParam("taskId") Long taskId, @Valid @NotNull MoveTaskRequest moveRequest) {
+        return taskService.moveTask(boardId, taskId, moveRequest).stream().map(this::mapTaskToDto).toList();
+    }
+
     @DELETE
     @Path("/{taskId}")
     public void deleteTask(@PathParam("boardId") Long boardId, @PathParam("taskId") Long taskId) {
@@ -67,7 +75,8 @@ public class TaskResource {
                 task.context, task.aiToolUsed,
                 task.type, task.assigneeId,
                 task.version,
-                task.aiContextUpdatedAt
+                task.aiContextUpdatedAt,
+                task.position
         );
     }
 
