@@ -29,6 +29,7 @@ dependencies {
     implementation 'dev.samstevens.totp:totp:1.7.1'
     testImplementation 'io.quarkus:quarkus-junit'
     testImplementation 'io.rest-assured:rest-assured'
+    testImplementation 'io.quarkus:quarkus-jacoco'
 }
 
 group = 'com.team.kanban'
