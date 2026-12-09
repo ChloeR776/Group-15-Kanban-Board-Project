@@ -16,7 +16,9 @@ const testTask: Task = {
     context: null,
     aiToolUsed: null,
     assigneeId: null,
-    version: 0
+    version: 0,
+    aiContextUpdatedAt: null,
+    position: 0
 
 }
 

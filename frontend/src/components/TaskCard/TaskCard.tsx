@@ -43,7 +43,7 @@ function TaskCard({task, assignee, onSelect, draggable = false}: TaskCardProps) 
         classNames.push('task-card-dragging')
     }
     return (
-        <article className={classNames.join(' ')} draggable={draggable}
+        <article className={classNames.join(' ')} draggable={draggable} data-task-id={task.id}
                  onDragStart={draggable ? handleDragStart : undefined}
                  onDragEnd={() => setIsDragging(false)}>
             {draggable && <span className="task-card-handle" aria-hidden="true" title="Drag to move">⠿</span>}

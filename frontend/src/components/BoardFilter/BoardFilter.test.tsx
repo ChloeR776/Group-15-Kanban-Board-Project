@@ -18,7 +18,8 @@ const testTask: Task = {
     aiToolUsed: null,
     assigneeId: 2,
     version: 0,
-    aiContextUpdatedAt: null
+    aiContextUpdatedAt: null,
+    position: 0
 }
 
 const testMembers: BoardMember[] = [

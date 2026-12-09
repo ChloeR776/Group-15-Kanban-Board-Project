@@ -7,7 +7,7 @@ type ColumnProps = {
     taskCount: number
     collapsed?: boolean
     onToggleCollapsed?: () => void
-    onDropTask?: (taskId: number) => void
+    onDropTask?: (taskId: number, beforeTaskId: number | null) => void
 };
 
 function Column({title, children, taskCount, collapsed = false, onToggleCollapsed, onDropTask}: ColumnProps) {
@@ -35,7 +35,8 @@ function Column({title, children, taskCount, collapsed = false, onToggleCollapse
             return
         }
         event.preventDefault()
-        onDropTask(taskId)
+        const targetCard = (event.target as Element).closest("[data-task-id]")
+        onDropTask(taskId, targetCard ? Number(targetCard.getAttribute("data-task-id")) : null)
     }
 
     const classNames = ['column']

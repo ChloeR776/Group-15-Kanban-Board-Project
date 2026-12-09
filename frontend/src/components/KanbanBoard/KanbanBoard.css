@@ -27,8 +27,8 @@
 
 .board-toolbar {
     display: flex;
-    align-items: center;
     justify-content: flex-end;
+    align-items: flex-end;
     gap: 16px;
     padding: 8px 32px 0;
     margin: 0;
@@ -121,4 +121,27 @@
     color: var(--text-heading);
     font-size: 15px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.board-sort {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.board-sort select {
+    padding: 6px 8px;
+    border: 1px solid var(--border-input);
+    border-radius: 6px;
+    background-color: var(--bg-input);
+    color: var(--text-heading);
+    font: inherit;
+    font-size: 14px;
+}
+
+.board-sort select:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
 }

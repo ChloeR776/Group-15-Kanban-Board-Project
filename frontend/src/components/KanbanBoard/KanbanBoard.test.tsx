@@ -2,7 +2,7 @@ import {beforeEach, describe, expect, it, vi} from "vitest";
 import {fireEvent, render, screen, within} from "@testing-library/react";
 import '@testing-library/jest-dom/vitest'
 import KanbanBoard from "./KanbanBoard.tsx";
-import {getTasks, updateTask} from "../../api/tasks.ts";
+import {getTasks, moveTask, updateTask} from "../../api/tasks.ts";
 import {ApiError, getMembers} from "../../api/boards.ts";
 import type {Task} from "../../types/task.ts";
 
@@ -10,6 +10,7 @@ vi.mock("../../api/tasks.ts", () => ({
     getTasks: vi.fn(),
     createTask: vi.fn(),
     updateTask: vi.fn(),
+    moveTask: vi.fn(),
     deleteTask: vi.fn(),
 }))
 
@@ -36,7 +37,8 @@ const baseTask: Task = {
     aiToolUsed: null,
     assigneeId: null,
     version: 0,
-    aiContextUpdatedAt: null
+    aiContextUpdatedAt: null,
+    position: 0
 }
 
 const testTasks: Task[] = [
@@ -152,21 +154,21 @@ describe('KanbanBoard', () => {
 
     it('should move a dragged task to the new column and save it', async () => {
         // Given a board with a task in To Do
-        vi.mocked(updateTask).mockImplementation((_boardId, taskId, request) =>
-            Promise.resolve({...testTasks[0], ...request, id: taskId, version: request.version + 1}))
+        vi.mocked(moveTask).mockImplementation((_boardId, taskId, status) =>
+            Promise.resolve(testTasks.map(task => task.id === taskId ? {...task, status, version: 1} : task)))
         render(<KanbanBoard boardId={1}/>)
         await screen.findByText('Write tests')
         // When the user drags it to In Progress
         dragTask('Write tests', 'In Progress')
         // Then it shows in In Progress straight away, is saved and a confirmation shows
         expect(within(column('In Progress')).getByText('Write tests')).toBeInTheDocument()
-        expect(updateTask).toHaveBeenCalledWith(1, 1, expect.objectContaining({status: 'in-progress', version: 0}))
+        expect(moveTask).toHaveBeenCalledWith(1, 1, 'in-progress', null)
         expect(await screen.findByRole('status')).toHaveTextContent('Moved to In Progress')
     });
 
     it('should move the task back and show an error when saving fails', async () => {
         // Given saving will fail
-        vi.mocked(updateTask).mockRejectedValue(new ApiError('Server error', 500))
+        vi.mocked(moveTask).mockRejectedValue(new ApiError('Server error', 500))
         render(<KanbanBoard boardId={1}/>)
         await screen.findByText('Write tests')
         // When the user drags a task to Review
@@ -184,7 +186,7 @@ describe('KanbanBoard', () => {
         // When the user drops it back into To Do
         dragTask('Write tests', 'To Do')
         // Then nothing is saved and no message shows
-        expect(updateTask).not.toHaveBeenCalled()
+        expect(moveTask).not.toHaveBeenCalled()
         expect(screen.queryByRole('status')).not.toBeInTheDocument()
     });
 
@@ -212,7 +214,7 @@ describe('KanbanBoard', () => {
         // Then the cards are not draggable and dropping does nothing
         expect(card('Write tests')).toHaveAttribute('draggable', 'false')
         dragTask('Write tests', 'Review')
-        expect(updateTask).not.toHaveBeenCalled()
+        expect(moveTask).not.toHaveBeenCalled()
     });
 
     it('should confirm a status change made in the task window', async () => {
@@ -226,5 +228,62 @@ describe('KanbanBoard', () => {
         fireEvent.click(screen.getByRole('button', {name: 'Save'}))
         // Then the same confirmation shows
         expect(await screen.findByRole('status')).toHaveTextContent('Moved to Review')
+    });
+
+    it('should reorder a task by dropping it on another card', async () => {
+        // Given a column with two tasks in custom order
+        const ordered = [
+            {...baseTask, id: 1, title: 'First', position: 0},
+            {...baseTask, id: 2, title: 'Second', position: 1},
+        ]
+        vi.mocked(getTasks).mockResolvedValue(ordered)
+        vi.mocked(moveTask).mockResolvedValue([{...ordered[0], position: 1}, {...ordered[1], position: 0}])
+        render(<KanbanBoard boardId={1}/>)
+        await screen.findByText('First')
+        // When the user drops Second onto First
+        const dataTransfer = new FakeDataTransfer()
+        fireEvent.dragStart(card('Second'), {dataTransfer})
+        fireEvent.dragOver(card('First'), {dataTransfer})
+        fireEvent.drop(card('First'), {dataTransfer})
+        // Then Second is saved above First
+        expect(moveTask).toHaveBeenCalledWith(1, 2, 'to-do', 1)
+        const titles = within(column('To Do')).getAllByRole('heading', {level: 3}).map(heading => heading.textContent)
+        expect(titles).toEqual(['Second', 'First'])
+        await screen.findByText('Second')
+        expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    });
+
+    it('should sort tasks by due date and remember the choice', async () => {
+        // Given tasks with different due dates
+        vi.mocked(getTasks).mockResolvedValue([
+            {...baseTask, id: 1, title: 'Later', dueDate: '2026-12-30', position: 0},
+            {...baseTask, id: 2, title: 'No date', dueDate: null, position: 1},
+            {...baseTask, id: 3, title: 'Sooner', dueDate: '2026-12-20', position: 2},
+        ])
+        render(<KanbanBoard boardId={1}/>)
+        await screen.findByText('Later')
+        // When the user sorts by due date
+        fireEvent.change(screen.getByLabelText('Sort by'), {target: {value: 'due-date'}})
+        // Then the soonest is first and undated tasks are last
+        const titles = within(column('To Do')).getAllByRole('heading', {level: 3}).map(heading => heading.textContent)
+        expect(titles).toEqual(['Sooner', 'Later', 'No date'])
+        expect(localStorage.getItem('taskSortOrder')).toBe('due-date')
+    });
+
+    it('should not reorder within a column unless using custom order', async () => {
+        // Given the board is sorted by date added
+        localStorage.setItem('taskSortOrder', 'date-added')
+        vi.mocked(getTasks).mockResolvedValue([
+            {...baseTask, id: 1, title: 'First', position: 0},
+            {...baseTask, id: 2, title: 'Second', position: 1},
+        ])
+        render(<KanbanBoard boardId={1}/>)
+        await screen.findByText('First')
+        // When the user drops one card on another in the same column
+        const dataTransfer = new FakeDataTransfer()
+        fireEvent.dragStart(card('Second'), {dataTransfer})
+        fireEvent.drop(card('First'), {dataTransfer})
+        // Then nothing is saved
+        expect(moveTask).not.toHaveBeenCalled()
     });
 });
