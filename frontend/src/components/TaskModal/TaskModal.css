@@ -192,3 +192,51 @@
     gap: 12px;
     margin-left: auto;
 }
+
+.ai-context-timestamp {
+    margin: 4px 0 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+.task-modal-copy {
+    align-self: flex-start;
+    margin-top: 8px;
+    padding: 6px 12px;
+    border: 1px solid var(--border-input);
+    border-radius: 6px;
+    background-color: var(--bg-secondary);
+    color: var(--text-heading);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.task-modal-copy:hover {
+    background-color: var(--bg-context);
+}
+
+.task-modal-copy:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.copy-notice {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    margin: 0;
+    padding: 12px 18px;
+    border: 1px solid var(--border-input);
+    border-left: 5px solid var(--success);
+    border-radius: 8px;
+    background-color: var(--bg-secondary);
+    color: var(--text-heading);
+    font-size: 15px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.copy-notice-failed {
+    border-left-color: var(--danger);
+}

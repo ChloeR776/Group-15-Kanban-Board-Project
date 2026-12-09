@@ -1,0 +1,31 @@
+name: kanban
+
+services:
+  database:
+    image: mariadb:11.8
+    container_name: kanban-database
+    environment:
+      MARIADB_DATABASE: kanban
+      MARIADB_USER: kanban
+      MARIADB_PASSWORD: kanban
+      MARIADB_ROOT_PASSWORD: kanban-root
+    ports:
+      - "3306:3306"
+    volumes:
+      - database-data:/var/lib/mysql
+      - ./docker/create-test-database.sql:/docker-entrypoint-initdb.d/create-test-database.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mail:
+    image: axllent/mailpit:v1.21.0
+    container_name: kanban-mail
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  database-data:

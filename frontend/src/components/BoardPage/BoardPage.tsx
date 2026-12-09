@@ -67,7 +67,7 @@ function BoardPage({ boardId, currentUserId, onBack, openSettingsOnLoad = false 
 					Board settings
 				</button>
 			</header>
-			<KanbanBoard boardId={boardId}/>
+			<KanbanBoard boardId={boardId} currentUserId={currentUserId} canEditTasks={hasRoleAtLeast(board.role, "DEVELOPER")}/>
 
 			{settingsOpen && (
 				<BoardSettings

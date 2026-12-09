@@ -16,8 +16,10 @@ type Task = {
     type: TaskType
     assigneeId: number | null
     version: number
+    aiContextUpdatedAt: string | null;
+    position: number
 }
 
-export type UpdateTaskRequest = Omit<Task, 'id' | 'creationDate'>
+export type UpdateTaskRequest = Omit<Task, 'id' | 'creationDate' | 'position'>
 export type CreateTaskRequest = Pick<Task, 'title' | 'status'> & Partial<UpdateTaskRequest>
 export type {Task, TaskStatus, TaskType, AiTool}

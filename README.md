@@ -76,6 +76,13 @@ FR29: Task cards must indicate their due state (overdue, due today, upcoming or 
 
 FR30: The board must have a dark mode for users who find it more comfortable to look at.
 
+##### Board Management: #####
+FR31: The system must allow users to create a new board.  (MVP) 
+
+FR32: The system must allow users to edit an existing board. (MVP) 
+
+FR33: The system must allow users to delete a board. (MVP)
+
 ### Non-Functional Requirements ###
 
 #### Accessibility ####
@@ -141,6 +148,52 @@ Example Application: Check Example Application in Wiki
 
 Testing: Check Testing & CI/CD in Wiki
 
+---
+
+## Running Locally
+
+You will need Docker Desktop, Java 21 and Node.js installed.
+
+1. Start the database and mail server from the project folder:
+
+   ```
+   docker compose up -d
+   ```
+
+   This runs MariaDB on port 3306 and Mailpit on port 1025. Emails the app sends, such as board invites, are caught by Mailpit instead of being delivered, and can be read at http://localhost:8025.
+
+2. Start the backend from the `backend` folder:
+
+   ```
+   ./gradlew quarkusDev
+   ```
+
+   The database tables are created automatically on first start. The backend runs on http://localhost:8080.
+
+3. Start the frontend from the `frontend` folder:
+
+   ```
+   npm install
+   npm run dev
+   ```
+
+   Open http://localhost:5173 and create an account to get started.
+
+To run the tests, keep Docker running and use `./gradlew test` in `backend` and `npx vitest run` in `frontend`. The backend tests use a separate `kanban_test` database, which Docker sets up for you.
+
+To stop the database and mail server, run `docker compose down`. Your data is kept for next time. To wipe it and start fresh, run `docker compose down -v`.
+
+---
+## Test Accounts
+
+Use these accounts to log in when running the app locally:
+
+| Role      | Email                  | Password  |
+|-----------|------------------------|-----------|
+| Owner     | testEmail@test.com     | Test      |
+| Admin     | testAdmin@test.com     | Admin     |
+| Developer | testDeveloper@test.com | Developer |
+| Guest     | testUser@test.com      | Guest     |
 ---
 
 ## Assumptions Made

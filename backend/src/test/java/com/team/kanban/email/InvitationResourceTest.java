@@ -112,4 +112,32 @@ class InvitationResourceTest {
                 .post("/api/invitations/" + token + "/accept")
                 .then().statusCode(404);
     }
+
+    @Test
+    void developerCannotInvite() {
+        User dev = data.user("Dev");
+        data.member(board, dev, BoardRole.DEVELOPER);
+
+        invite(dev, board.id, "{\"email\":\"x@test.com\"}").statusCode(403);
+        assertEquals(0, mailbox.getTotalMessagesSent());
+    }
+
+    @Test
+    void acceptingWithoutACookieReturns401() {
+        given().post("/api/invitations/whatever/accept").then().statusCode(401);
+    }
+
+    @Test
+    void acceptingAsTheWrongUserReturns403ThenTheRightUserStillWorks() {
+        User invitee = data.user("Invitee");
+        User other = data.user("Other");
+        invite(owner, board.id, "{\"email\":\"" + invitee.userEmail + "\"}").statusCode(201);
+        var m = java.util.regex.Pattern.compile("/invite/(\\S+)")
+                .matcher(mailbox.getMailsSentTo(invitee.userEmail).getFirst().getText());
+        m.find();
+        String token = m.group(1);
+
+        given().cookie("token", tokenFor(other)).post("/api/invitations/" + token + "/accept").then().statusCode(403);
+        given().cookie("token", tokenFor(invitee)).post("/api/invitations/" + token + "/accept").then().statusCode(200);
+    }
 }
