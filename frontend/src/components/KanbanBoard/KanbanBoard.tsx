@@ -5,22 +5,42 @@ import TaskCard from "../TaskCard/TaskCard.tsx";
 import {useEffect, useState} from "react";
 import TaskModal from "../TaskModal/TaskModal.tsx";
 import {STATUS_OPTIONS} from "../../types/taskOptions.ts";
-import {createTask, deleteTask, getTasks, updateTask} from "../../api/tasks.ts";
+import {createTask, deleteTask, getTasks, moveTask, updateTask} from "../../api/tasks.ts";
 import {ApiError, getMembers, type BoardMember} from "../../api/boards.ts";
+import BoardFilter from "../BoardFilter/BoardFilter.tsx";
+import {matchesFilter, NO_FILTER, type TaskFilter} from "../../helpers/taskFilter.ts";
+import {applyMove, isSamePlace, SORT_OPTIONS, sortTasks, type TaskSort} from "../../helpers/taskSort.ts";
 
-type KanbanBoardProps = { boardId: number }
+type KanbanBoardProps = { boardId: number, canEditTasks?: boolean }
 
 type ModalState = { mode: 'create', status: TaskStatus } | { mode: 'edit', taskId: number } | null
 
 type ErrorMessage = { title: string, message: string }
 
-function KanbanBoard({boardId}: KanbanBoardProps) {
+const DONE_COLLAPSED_KEY = 'doneColumnCollapsed'
+const MOVE_NOTICE_DURATION = 3000
+const SORT_KEY = 'taskSortOrder'
+
+function savedSort(): TaskSort {
+    const saved = localStorage.getItem(SORT_KEY)
+    return SORT_OPTIONS.some(option => option.value === saved) ? saved as TaskSort : 'custom'
+}
+
+function statusLabel(status: TaskStatus): string {
+    return STATUS_OPTIONS.find(option => option.value === status)?.label ?? status
+}
+
+function KanbanBoard({boardId, canEditTasks = true}: KanbanBoardProps) {
 
     const [modal, setModal] = useState<ModalState>(null)
     const [tasks, setTasks] = useState<Task[] | null>(null)
     const [saveError, setSaveError] = useState<ErrorMessage | null>(null);
     const [loadError, setLoadError] = useState<string | null>(null);
     const [members, setMembers] = useState<BoardMember[]>([])
+    const [doneCollapsed, setDoneCollapsed] = useState(() => localStorage.getItem(DONE_COLLAPSED_KEY) === 'true')
+    const [filter, setFilter] = useState<TaskFilter>(NO_FILTER)
+    const [moveNotice, setMoveNotice] = useState<string | null>(null)
+    const [sort, setSort] = useState<TaskSort>(savedSort)
     const selectedTask = modal?.mode === 'edit' ? tasks?.find(task => task.id === modal.taskId) : undefined;
     const isModalOpen = modal?.mode === 'create' || selectedTask !== undefined
 
@@ -41,6 +61,51 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
 
     }, [boardId]);
 
+    useEffect(() => {
+        if (!moveNotice) {
+            return
+        }
+        const timer = setTimeout(() => setMoveNotice(null), MOVE_NOTICE_DURATION)
+        return () => clearTimeout(timer)
+    }, [moveNotice])
+
+    function handleMoveTask(taskId: number, status: TaskStatus, droppedOnTaskId: number | null) {
+        if (!tasks) {
+            return
+        }
+        const movedTask = tasks.find(task => task.id === taskId)
+        const beforeTaskId = sort === 'custom' ? droppedOnTaskId : null
+        if (!movedTask || (sort !== 'custom' && movedTask.status === status) || isSamePlace(tasks, taskId, status, beforeTaskId)) {
+            return
+        }
+        const tasksBeforeMove = tasks
+        setSaveError(null)
+        setTasks(applyMove(tasks, taskId, status, beforeTaskId))
+        moveTask(boardId, taskId, status, beforeTaskId)
+            .then(savedTasks => {
+                setTasks(savedTasks)
+                if (movedTask.status !== status) {
+                    setMoveNotice(`Moved to ${statusLabel(status)}`)
+                }
+            })
+            .catch(() => {
+                setTasks(tasksBeforeMove)
+                setMoveNotice(null)
+                setSaveError({title: "The task wasn't moved", message: "It's back where it was. Please try again."})
+            })
+    }
+
+    function changeSort(newSort: TaskSort) {
+        localStorage.setItem(SORT_KEY, newSort)
+        setSort(newSort)
+    }
+
+    function toggleDoneCollapsed() {
+        const collapsed = !doneCollapsed
+        localStorage.setItem(DONE_COLLAPSED_KEY, String(collapsed))
+        setDoneCollapsed(collapsed)
+    }
+
     function handleEditTask(id: number) {
         setSaveError(null)
         setModal({mode: 'edit', taskId: id})
@@ -58,9 +123,13 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
 
     function handleSaveTask(taskInput: UpdateTaskRequest): Promise<void> {
         if (modal?.mode === 'edit') {
+            const statusBefore = selectedTask?.status
             return updateTask(boardId, modal.taskId, taskInput)
                 .then(savedTask => {
                     setTasks(prev => prev && prev.map(task => task.id === savedTask.id ? savedTask : task))
+                    if (savedTask.status !== statusBefore) {
+                        setMoveNotice(`Moved to ${statusLabel(savedTask.status)}`)
+                    }
                     setSaveError(null)
                 })
                 .catch(error => {
@@ -117,16 +186,28 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
     return (
         <>
             <div className="board-toolbar">
+                <BoardFilter filter={filter} members={members} onChange={setFilter}/>
+                <label className="board-sort">
+                    Sort by
+                    <select value={sort} onChange={event => changeSort(event.target.value as TaskSort)}>
+                        {SORT_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+                    </select>
+                </label>
                 <button type="button" className="new-task-button" onClick={() => handleAddTask('to-do')}>+ New task
                 </button>
             </div>
             <main className="kanban-board">
                 {STATUS_OPTIONS.map(column => {
-                    const columnTasks = tasks.filter(task => task.status === column.value)
+                    const columnTasks = sortTasks(tasks.filter(task => task.status === column.value && matchesFilter(task, filter)), sort)
+                    const isDone = column.value === 'done'
                     return (<Column key={column.value} title={column.label}
-                                    taskCount={columnTasks.length}>
+                                    taskCount={columnTasks.length}
+                                    collapsed={isDone && doneCollapsed}
+                                    onToggleCollapsed={isDone ? toggleDoneCollapsed : undefined}
+                                    onDropTask={canEditTasks ? (taskId, beforeTaskId) => handleMoveTask(taskId, column.value, beforeTaskId) : undefined}>
                         {columnTasks.map(task => <TaskCard key={task.id} onSelect={() => handleEditTask(task.id)}
                                                            task={task}
+                                                           draggable={canEditTasks}
                                                            assignee={members.find(member => member.userId === task.assigneeId)}/>)
                         }
                     </Column>)
@@ -144,6 +225,9 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
                 }
 
             </main>
+            {moveNotice && !isModalOpen &&
+                <p role="status" className="board-notice">{moveNotice}</p>
+            }
             {saveError && !isModalOpen &&
                 <div role="alert" className="board-error">
                     <div>

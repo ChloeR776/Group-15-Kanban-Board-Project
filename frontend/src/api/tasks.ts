@@ -1,5 +1,5 @@
 import {request} from "./boards.ts"
-import type {Task, UpdateTaskRequest, CreateTaskRequest} from "../types/task.ts"
+import type {Task, TaskStatus, UpdateTaskRequest, CreateTaskRequest} from "../types/task.ts"
 
 export function getTasks(boardId: number): Promise<Task[]> {
     return request(`/boards/${boardId}/tasks`);
@@ -22,5 +22,12 @@ export function createTask(boardId: number, createRequest: CreateTaskRequest): P
 export function deleteTask(boardId: number, taskId: number): Promise<void> {
     return request(`/boards/${boardId}/tasks/${taskId}`, {
         method: "DELETE"
+    });
+}
+
+export function moveTask(boardId: number, taskId: number, status: TaskStatus, beforeTaskId: number | null): Promise<Task[]> {
+    return request(`/boards/${boardId}/tasks/${taskId}/position`, {
+        method: "PUT",
+        body: JSON.stringify({status, beforeTaskId}),
     });
 }

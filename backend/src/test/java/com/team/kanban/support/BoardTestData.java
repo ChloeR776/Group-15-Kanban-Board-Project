@@ -95,4 +95,13 @@ public class BoardTestData {
 		Task t = Task.findById(taskId);
 		t.aiContextUpdatedAt = value;
 	}
+
+	@Transactional
+	public void member(Board board, Long userId, BoardRole role) {
+		BoardMember m = new BoardMember();
+		m.boardId = board.id;
+		m.userId = userId;
+		m.role = role;
+		m.persist();
+	}
 }
