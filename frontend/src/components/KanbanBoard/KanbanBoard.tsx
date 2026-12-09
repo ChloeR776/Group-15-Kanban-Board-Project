@@ -11,18 +11,20 @@ import BoardFilter from "../BoardFilter/BoardFilter.tsx";
 import {matchesFilter, NO_FILTER, type TaskFilter} from "../../helpers/taskFilter.ts";
 import {applyMove, isSamePlace, SORT_OPTIONS, sortTasks, type TaskSort} from "../../helpers/taskSort.ts";
 
-type KanbanBoardProps = { boardId: number, canEditTasks?: boolean }
+type KanbanBoardProps = { boardId: number, currentUserId?: number, canEditTasks?: boolean }
 
 type ModalState = { mode: 'create', status: TaskStatus } | { mode: 'edit', taskId: number } | null
 
 type ErrorMessage = { title: string, message: string }
 
-const DONE_COLLAPSED_KEY = 'doneColumnCollapsed'
 const MOVE_NOTICE_DURATION = 3000
-const SORT_KEY = 'taskSortOrder'
 
-function savedSort(): TaskSort {
-    const saved = localStorage.getItem(SORT_KEY)
+function preferenceKey(name: string, userId: number | undefined, boardId: number): string {
+    return `${name}:${userId ?? 'anonymous'}:${boardId}`
+}
+
+function savedSort(key: string): TaskSort {
+    const saved = localStorage.getItem(key)
     return SORT_OPTIONS.some(option => option.value === saved) ? saved as TaskSort : 'custom'
 }
 
@@ -30,17 +32,19 @@ function statusLabel(status: TaskStatus): string {
     return STATUS_OPTIONS.find(option => option.value === status)?.label ?? status
 }
 
-function KanbanBoard({boardId, canEditTasks = true}: KanbanBoardProps) {
+function KanbanBoard({boardId, currentUserId, canEditTasks = true}: KanbanBoardProps) {
+    const doneCollapsedKey = preferenceKey('doneColumnCollapsed', currentUserId, boardId)
+    const sortKey = preferenceKey('taskSortOrder', currentUserId, boardId)
 
     const [modal, setModal] = useState<ModalState>(null)
     const [tasks, setTasks] = useState<Task[] | null>(null)
     const [saveError, setSaveError] = useState<ErrorMessage | null>(null);
     const [loadError, setLoadError] = useState<string | null>(null);
     const [members, setMembers] = useState<BoardMember[]>([])
-    const [doneCollapsed, setDoneCollapsed] = useState(() => localStorage.getItem(DONE_COLLAPSED_KEY) === 'true')
+    const [doneCollapsed, setDoneCollapsed] = useState(() => localStorage.getItem(doneCollapsedKey) === 'true')
     const [filter, setFilter] = useState<TaskFilter>(NO_FILTER)
     const [moveNotice, setMoveNotice] = useState<string | null>(null)
-    const [sort, setSort] = useState<TaskSort>(savedSort)
+    const [sort, setSort] = useState<TaskSort>(() => savedSort(sortKey))
     const selectedTask = modal?.mode === 'edit' ? tasks?.find(task => task.id === modal.taskId) : undefined;
     const isModalOpen = modal?.mode === 'create' || selectedTask !== undefined
 
@@ -96,13 +100,13 @@ function KanbanBoard({boardId, canEditTasks = true}: KanbanBoardProps) {
     }
 
     function changeSort(newSort: TaskSort) {
-        localStorage.setItem(SORT_KEY, newSort)
+        localStorage.setItem(sortKey, newSort)
         setSort(newSort)
     }
 
     function toggleDoneCollapsed() {
         const collapsed = !doneCollapsed
-        localStorage.setItem(DONE_COLLAPSED_KEY, String(collapsed))
+        localStorage.setItem(doneCollapsedKey, String(collapsed))
         setDoneCollapsed(collapsed)
     }
 
