@@ -1,25 +1,7 @@
 import './BoardFilter.css'
-import type {Task, TaskType} from "../../types/task.ts";
+import {isFiltering, NO_FILTER, type TaskFilter} from "../../helpers/taskFilter.ts";
 import type {BoardMember} from "../../api/boards.ts";
 import {TYPE_OPTIONS} from "../../types/taskOptions.ts";
-
-type TaskFilter = {
-    owner: 'all' | 'unassigned' | number
-    type: 'all' | TaskType
-}
-
-const NO_FILTER: TaskFilter = {owner: 'all', type: 'all'}
-
-function matchesFilter(task: Task, filter: TaskFilter): boolean {
-    const ownerMatches = filter.owner === 'all'
-        || (filter.owner === 'unassigned' ? task.assigneeId === null : task.assigneeId === filter.owner)
-    const typeMatches = filter.type === 'all' || task.type === filter.type
-    return ownerMatches && typeMatches
-}
-
-function isFiltering(filter: TaskFilter): boolean {
-    return filter.owner !== 'all' || filter.type !== 'all'
-}
 
 type BoardFilterProps = {
     filter: TaskFilter
@@ -61,5 +43,3 @@ function BoardFilter({filter, members, onChange}: BoardFilterProps) {
 }
 
 export default BoardFilter
-export {matchesFilter, isFiltering, NO_FILTER}
-export type {TaskFilter}

@@ -1,7 +1,8 @@
 import {describe, expect, it, vi} from "vitest";
 import {fireEvent, render, screen} from "@testing-library/react";
 import '@testing-library/jest-dom/vitest'
-import BoardFilter, {matchesFilter, NO_FILTER} from "./BoardFilter.tsx";
+import BoardFilter from "./BoardFilter.tsx";
+import {matchesFilter, NO_FILTER} from "../../helpers/taskFilter.ts";
 import type {Task} from "../../types/task.ts";
 import type {BoardMember} from "../../api/boards.ts";
 

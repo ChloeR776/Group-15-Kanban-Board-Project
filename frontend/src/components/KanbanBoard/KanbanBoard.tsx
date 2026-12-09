@@ -7,7 +7,8 @@ import TaskModal from "../TaskModal/TaskModal.tsx";
 import {STATUS_OPTIONS} from "../../types/taskOptions.ts";
 import {createTask, deleteTask, getTasks, updateTask} from "../../api/tasks.ts";
 import {ApiError, getMembers, type BoardMember} from "../../api/boards.ts";
-import BoardFilter, {matchesFilter, NO_FILTER, type TaskFilter} from "../BoardFilter/BoardFilter.tsx";
+import BoardFilter from "../BoardFilter/BoardFilter.tsx";
+import {matchesFilter, NO_FILTER, type TaskFilter} from "../../helpers/taskFilter.ts";
 
 type KanbanBoardProps = { boardId: number }
 
