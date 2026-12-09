@@ -1,16 +1,54 @@
 import './Column.css'
-import type {ReactNode} from "react";
+import {type DragEvent, type ReactNode, useState} from "react";
+import {TASK_DRAG_TYPE} from "../../helpers/taskDrag.ts";
 type ColumnProps = {
     title: string
     children: ReactNode
     taskCount: number
     collapsed?: boolean
     onToggleCollapsed?: () => void
+    onDropTask?: (taskId: number) => void
 };
 
-function Column({title, children, taskCount, collapsed = false, onToggleCollapsed}: ColumnProps) {
+function Column({title, children, taskCount, collapsed = false, onToggleCollapsed, onDropTask}: ColumnProps) {
+    const [isDropTarget, setIsDropTarget] = useState(false)
+
+    function handleDragOver(event: DragEvent<HTMLElement>) {
+        if (!onDropTask || !event.dataTransfer.types.includes(TASK_DRAG_TYPE)) {
+            return
+        }
+        event.preventDefault()
+        event.dataTransfer.dropEffect = 'move'
+        setIsDropTarget(true)
+    }
+
+    function handleDragLeave(event: DragEvent<HTMLElement>) {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setIsDropTarget(false)
+        }
+    }
+
+    function handleDrop(event: DragEvent<HTMLElement>) {
+        setIsDropTarget(false)
+        const taskId = Number(event.dataTransfer.getData(TASK_DRAG_TYPE))
+        if (!onDropTask || !taskId) {
+            return
+        }
+        event.preventDefault()
+        onDropTask(taskId)
+    }
+
+    const classNames = ['column']
+    if (collapsed) {
+        classNames.push('column-collapsed')
+    }
+    if (isDropTarget) {
+        classNames.push('column-drop-target')
+    }
+
     return (
-        <section className={collapsed ? 'column column-collapsed' : 'column'} aria-label={title}>
+        <section className={classNames.join(' ')} aria-label={title}
+                 onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}>
             <header className="column-header">
                 <h2>{title}</h2>
                 <span className="column-task-count">{taskCount}</span>

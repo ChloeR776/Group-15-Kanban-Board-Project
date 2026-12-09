@@ -10,15 +10,35 @@ import {ApiError, getMembers, type BoardMember} from "../../api/boards.ts";
 import BoardFilter from "../BoardFilter/BoardFilter.tsx";
 import {matchesFilter, NO_FILTER, type TaskFilter} from "../../helpers/taskFilter.ts";
 
-type KanbanBoardProps = { boardId: number }
+type KanbanBoardProps = { boardId: number, canEditTasks?: boolean }
 
 type ModalState = { mode: 'create', status: TaskStatus } | { mode: 'edit', taskId: number } | null
 
 type ErrorMessage = { title: string, message: string }
 
 const DONE_COLLAPSED_KEY = 'doneColumnCollapsed'
+const MOVE_NOTICE_DURATION = 3000
 
-function KanbanBoard({boardId}: KanbanBoardProps) {
+function statusLabel(status: TaskStatus): string {
+    return STATUS_OPTIONS.find(option => option.value === status)?.label ?? status
+}
+
+function toUpdateRequest(task: Task): UpdateTaskRequest {
+    return {
+        title: task.title,
+        status: task.status,
+        description: task.description,
+        dueDate: task.dueDate,
+        context: task.context,
+        aiToolUsed: task.aiToolUsed,
+        type: task.type,
+        assigneeId: task.assigneeId,
+        version: task.version,
+        aiContextUpdatedAt: task.aiContextUpdatedAt
+    }
+}
+
+function KanbanBoard({boardId, canEditTasks = true}: KanbanBoardProps) {
 
     const [modal, setModal] = useState<ModalState>(null)
     const [tasks, setTasks] = useState<Task[] | null>(null)
@@ -27,6 +47,7 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
     const [members, setMembers] = useState<BoardMember[]>([])
     const [doneCollapsed, setDoneCollapsed] = useState(() => localStorage.getItem(DONE_COLLAPSED_KEY) === 'true')
     const [filter, setFilter] = useState<TaskFilter>(NO_FILTER)
+    const [moveNotice, setMoveNotice] = useState<string | null>(null)
     const selectedTask = modal?.mode === 'edit' ? tasks?.find(task => task.id === modal.taskId) : undefined;
     const isModalOpen = modal?.mode === 'create' || selectedTask !== undefined
 
@@ -46,6 +67,41 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
         return () => taskChanges.close()
 
     }, [boardId]);
+
+    useEffect(() => {
+        if (!moveNotice) {
+            return
+        }
+        const timer = setTimeout(() => setMoveNotice(null), MOVE_NOTICE_DURATION)
+        return () => clearTimeout(timer)
+    }, [moveNotice])
+
+    function handleMoveTask(taskId: number, status: TaskStatus) {
+        const movedTask = tasks?.find(task => task.id === taskId)
+        if (!movedTask || movedTask.status === status) {
+            return
+        }
+        setSaveError(null)
+        setTasks(prev => prev && prev.map(task => task.id === taskId ? {...task, status} : task))
+        updateTask(boardId, taskId, {...toUpdateRequest(movedTask), status})
+            .then(savedTask => {
+                setTasks(prev => prev && prev.map(task => task.id === savedTask.id ? savedTask : task))
+                setMoveNotice(`Moved to ${statusLabel(status)}`)
+            })
+            .catch(error => {
+                setTasks(prev => prev && prev.map(task => task.id === taskId ? movedTask : task))
+                setMoveNotice(null)
+                if (error instanceof ApiError && error.status === 409) {
+                    setSaveError({
+                        title: "The task wasn't moved",
+                        message: "Someone else changed this task. The board is now showing the latest saved version."
+                    })
+                    getTasks(boardId).then(setTasks)
+                } else {
+                    setSaveError({title: "The task wasn't moved", message: "It's back in its old column. Please try again."})
+                }
+            })
+    }
 
     function toggleDoneCollapsed() {
         const collapsed = !doneCollapsed
@@ -70,9 +126,13 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
 
     function handleSaveTask(taskInput: UpdateTaskRequest): Promise<void> {
         if (modal?.mode === 'edit') {
+            const statusBefore = selectedTask?.status
             return updateTask(boardId, modal.taskId, taskInput)
                 .then(savedTask => {
                     setTasks(prev => prev && prev.map(task => task.id === savedTask.id ? savedTask : task))
+                    if (savedTask.status !== statusBefore) {
+                        setMoveNotice(`Moved to ${statusLabel(savedTask.status)}`)
+                    }
                     setSaveError(null)
                 })
                 .catch(error => {
@@ -140,9 +200,11 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
                     return (<Column key={column.value} title={column.label}
                                     taskCount={columnTasks.length}
                                     collapsed={isDone && doneCollapsed}
-                                    onToggleCollapsed={isDone ? toggleDoneCollapsed : undefined}>
+                                    onToggleCollapsed={isDone ? toggleDoneCollapsed : undefined}
+                                    onDropTask={canEditTasks ? taskId => handleMoveTask(taskId, column.value) : undefined}>
                         {columnTasks.map(task => <TaskCard key={task.id} onSelect={() => handleEditTask(task.id)}
                                                            task={task}
+                                                           draggable={canEditTasks}
                                                            assignee={members.find(member => member.userId === task.assigneeId)}/>)
                         }
                     </Column>)
@@ -160,6 +222,9 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
                 }
 
             </main>
+            {moveNotice && !isModalOpen &&
+                <p role="status" className="board-notice">{moveNotice}</p>
+            }
             {saveError && !isModalOpen &&
                 <div role="alert" className="board-error">
                     <div>

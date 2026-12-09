@@ -122,3 +122,28 @@
 .task-card-due-soon .task-card-due-label {
     color: var(--warning);
 }
+
+.task-card-handle {
+    position: absolute;
+    right: 10px;
+    bottom: 8px;
+    z-index: 1;
+    color: var(--text-muted);
+    font-size: 18px;
+    line-height: 1;
+    cursor: grab;
+}
+
+.task-card-draggable,
+.task-card-draggable button {
+    cursor: grab;
+}
+
+.task-card-draggable:active,
+.task-card-draggable:active button {
+    cursor: grabbing;
+}
+
+.task-card-dragging {
+    opacity: 0.5;
+}

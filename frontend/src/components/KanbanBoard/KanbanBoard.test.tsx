@@ -2,8 +2,8 @@ import {beforeEach, describe, expect, it, vi} from "vitest";
 import {fireEvent, render, screen, within} from "@testing-library/react";
 import '@testing-library/jest-dom/vitest'
 import KanbanBoard from "./KanbanBoard.tsx";
-import {getTasks} from "../../api/tasks.ts";
-import {getMembers} from "../../api/boards.ts";
+import {getTasks, updateTask} from "../../api/tasks.ts";
+import {ApiError, getMembers} from "../../api/boards.ts";
 import type {Task} from "../../types/task.ts";
 
 vi.mock("../../api/tasks.ts", () => ({
@@ -44,12 +44,43 @@ const testTasks: Task[] = [
     {...baseTask, id: 2, title: 'Ship it', status: 'done'},
 ]
 
+class FakeDataTransfer {
+    data = new Map<string, string>()
+    dropEffect = "none"
+    effectAllowed = "all"
+
+    get types() {
+        return [...this.data.keys()]
+    }
+
+    setData(type: string, value: string) {
+        this.data.set(type, value)
+    }
+
+    getData(type: string) {
+        return this.data.get(type) ?? ""
+    }
+}
+
+function card(title: string) {
+    return screen.getByText(title).closest("article")!
+}
+
+function dragTask(title: string, columnName: string) {
+    const dataTransfer = new FakeDataTransfer()
+    fireEvent.dragStart(card(title), {dataTransfer})
+    fireEvent.dragOver(column(columnName), {dataTransfer})
+    fireEvent.drop(column(columnName), {dataTransfer})
+    fireEvent.dragEnd(card(title), {dataTransfer})
+}
+
 function column(name: string) {
     return screen.getByRole('region', {name})
 }
 
 describe('KanbanBoard', () => {
     beforeEach(() => {
+        vi.clearAllMocks()
         localStorage.clear()
         vi.stubGlobal('EventSource', FakeEventSource)
         vi.mocked(getTasks).mockResolvedValue(testTasks)
@@ -117,5 +148,83 @@ describe('KanbanBoard', () => {
         // Then every task shows again
         expect(screen.getByText('Alice feature')).toBeInTheDocument()
         expect(screen.getByText('Bob bug')).toBeInTheDocument()
+    });
+
+    it('should move a dragged task to the new column and save it', async () => {
+        // Given a board with a task in To Do
+        vi.mocked(updateTask).mockImplementation((_boardId, taskId, request) =>
+            Promise.resolve({...testTasks[0], ...request, id: taskId, version: request.version + 1}))
+        render(<KanbanBoard boardId={1}/>)
+        await screen.findByText('Write tests')
+        // When the user drags it to In Progress
+        dragTask('Write tests', 'In Progress')
+        // Then it shows in In Progress straight away, is saved and a confirmation shows
+        expect(within(column('In Progress')).getByText('Write tests')).toBeInTheDocument()
+        expect(updateTask).toHaveBeenCalledWith(1, 1, expect.objectContaining({status: 'in-progress', version: 0}))
+        expect(await screen.findByRole('status')).toHaveTextContent('Moved to In Progress')
+    });
+
+    it('should move the task back and show an error when saving fails', async () => {
+        // Given saving will fail
+        vi.mocked(updateTask).mockRejectedValue(new ApiError('Server error', 500))
+        render(<KanbanBoard boardId={1}/>)
+        await screen.findByText('Write tests')
+        // When the user drags a task to Review
+        dragTask('Write tests', 'Review')
+        // Then the task goes back to To Do and an error shows
+        expect(await screen.findByRole('alert')).toHaveTextContent("The task wasn't moved")
+        expect(within(column('To Do')).getByText('Write tests')).toBeInTheDocument()
+        expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    });
+
+    it('should do nothing when a task is dropped in its own column', async () => {
+        // Given a board with a task in To Do
+        render(<KanbanBoard boardId={1}/>)
+        await screen.findByText('Write tests')
+        // When the user drops it back into To Do
+        dragTask('Write tests', 'To Do')
+        // Then nothing is saved and no message shows
+        expect(updateTask).not.toHaveBeenCalled()
+        expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    });
+
+    it('should highlight the column a task is dragged over', async () => {
+        // Given a board
+        render(<KanbanBoard boardId={1}/>)
+        await screen.findByText('Write tests')
+        // When the user drags a task over Review
+        const dataTransfer = new FakeDataTransfer()
+        fireEvent.dragStart(card('Write tests'), {dataTransfer})
+        fireEvent.dragOver(column('Review'), {dataTransfer})
+        // Then Review is highlighted and To Do is not
+        expect(column('Review')).toHaveClass('column-drop-target')
+        expect(column('To Do')).not.toHaveClass('column-drop-target')
+        // When the drag leaves Review
+        fireEvent.dragLeave(column('Review'), {dataTransfer, relatedTarget: document.body})
+        // Then it is no longer highlighted
+        expect(column('Review')).not.toHaveClass('column-drop-target')
+    });
+
+    it('should not let guests drag tasks', async () => {
+        // Given a guest viewing the board
+        render(<KanbanBoard boardId={1} canEditTasks={false}/>)
+        await screen.findByText('Write tests')
+        // Then the cards are not draggable and dropping does nothing
+        expect(card('Write tests')).toHaveAttribute('draggable', 'false')
+        dragTask('Write tests', 'Review')
+        expect(updateTask).not.toHaveBeenCalled()
+    });
+
+    it('should confirm a status change made in the task window', async () => {
+        // Given a task in To Do
+        vi.mocked(updateTask).mockImplementation((_boardId, taskId, request) =>
+            Promise.resolve({...testTasks[0], ...request, id: taskId, version: request.version + 1}))
+        render(<KanbanBoard boardId={1}/>)
+        fireEvent.click(await screen.findByRole('button', {name: 'Write tests'}))
+        // When the user changes its status to Review and saves
+        fireEvent.change(screen.getByLabelText('Status'), {target: {value: 'review'}})
+        fireEvent.click(screen.getByRole('button', {name: 'Save'}))
+        // Then the same confirmation shows
+        expect(await screen.findByRole('status')).toHaveTextContent('Moved to Review')
     });
 });

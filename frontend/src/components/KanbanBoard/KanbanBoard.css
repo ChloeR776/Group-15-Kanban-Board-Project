@@ -106,3 +106,19 @@
         animation: none;
     }
 }
+.board-notice {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    margin: 0;
+    padding: 12px 18px;
+    border: 1px solid var(--border-input);
+    border-left: 5px solid var(--success);
+    border-radius: 8px;
+    background-color: var(--bg-secondary);
+    color: var(--text-heading);
+    font-size: 15px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}

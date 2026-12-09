@@ -139,3 +139,20 @@ describe('TaskCard due state', () => {
         expect(screen.queryByText('Overdue')).not.toBeInTheDocument()
     });
 })
+
+
+describe('TaskCard dragging', () => {
+    it('should show a drag handle when the card can be dragged', () => {
+        render(<TaskCard task={testTask} draggable onSelect={() => {
+        }}/>)
+        expect(screen.getByTitle('Drag to move')).toBeInTheDocument()
+        expect(screen.getByRole('article')).toHaveAttribute('draggable', 'true')
+    });
+
+    it('should not show a drag handle when the card cannot be dragged', () => {
+        render(<TaskCard task={testTask} onSelect={() => {
+        }}/>)
+        expect(screen.queryByTitle('Drag to move')).not.toBeInTheDocument()
+        expect(screen.getByRole('article')).toHaveAttribute('draggable', 'false')
+    });
+})

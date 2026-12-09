@@ -69,3 +69,9 @@
 .column-collapsed .column-task-count {
     margin-left: 0;
 }
+
+.column.column-drop-target {
+    outline: 2px dashed var(--primary);
+    outline-offset: -2px;
+    background-color: var(--bg-context);
+}
