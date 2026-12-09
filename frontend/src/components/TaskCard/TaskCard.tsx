@@ -3,6 +3,7 @@ import type {BoardMember} from "../../api/boards.ts";
 import TypeBadge from "../TypeBadge/TypeBadge.tsx";
 import './TaskCard.css'
 import {formatDateShort} from "../../helpers/date.ts";
+import {getDueLabel, getDueState} from "../../helpers/dueState.ts";
 
 
 type TaskCardProps = {
@@ -18,13 +19,20 @@ export function getInitials(name: string): string {
 }
 
 function TaskCard({task, assignee, onSelect}: TaskCardProps) {
+    const dueState = getDueState(task)
+    const dueLabel = getDueLabel(task)
     return (
-        <article className="task-card">
+        <article className={dueState ? `task-card task-card-${dueState}` : 'task-card'}>
             <h3>
                 <button onClick={onSelect} type="button">{task.title}</button>
                 <TypeBadge type={task.type} />
             </h3>
-            {task.dueDate && <time dateTime={task.dueDate}>Due {formatDateShort(task.dueDate)}</time>}
+            {task.dueDate && (
+                <p className="task-card-due">
+                    <time dateTime={task.dueDate}>Due {formatDateShort(task.dueDate)}</time>
+                    {dueLabel && <span className="task-card-due-label">{dueLabel}</span>}
+                </p>
+            )}
             {assignee ? (
                 <p className="task-card-assignee">
                     <span className="task-card-avatar" aria-hidden="true">{getInitials(assignee.username)}</span>

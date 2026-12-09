@@ -43,10 +43,15 @@
     outline: none;
 }
 
+.task-card-due {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0 0;
+}
+
 .task-card time {
-    display: block;
     color: var(--text-muted);
-    margin-top: 6px;
     font-size: 14px;
 }
 .task-card-assignee {
@@ -82,4 +87,38 @@
     position: absolute;
     top: 8px;
     right: 8px;
+}
+
+.task-card.task-card-overdue,
+.task-card.task-card-due-soon,
+.task-card.task-card-done {
+    border-left-width: 5px;
+}
+
+.task-card.task-card-overdue {
+    border-left-color: var(--danger);
+}
+
+.task-card.task-card-due-soon {
+    border-left-color: var(--warning);
+}
+
+.task-card.task-card-done {
+    border-left-color: var(--success);
+}
+
+.task-card-due-label {
+    padding: 1px 8px;
+    border: 1px solid currentColor;
+    border-radius: 32px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.task-card-overdue .task-card-due-label {
+    color: var(--danger);
+}
+
+.task-card-due-soon .task-card-due-label {
+    color: var(--warning);
 }
