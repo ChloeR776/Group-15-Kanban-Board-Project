@@ -21,6 +21,7 @@ public class User extends PanacheEntityBase {
     public Long lastTotpStep;
     public int failedTotpAttempts;
     public LocalDateTime totpLockedUntil;
+    public int sessionVersion;
 
     public static User findByEmail(String email) {
         return find("userEmail", email).firstResult();
