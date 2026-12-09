@@ -7,6 +7,7 @@ import TaskModal from "../TaskModal/TaskModal.tsx";
 import {STATUS_OPTIONS} from "../../types/taskOptions.ts";
 import {createTask, deleteTask, getTasks, updateTask} from "../../api/tasks.ts";
 import {ApiError, getMembers, type BoardMember} from "../../api/boards.ts";
+import BoardFilter, {matchesFilter, NO_FILTER, type TaskFilter} from "../BoardFilter/BoardFilter.tsx";
 
 type KanbanBoardProps = { boardId: number }
 
@@ -24,6 +25,7 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
     const [loadError, setLoadError] = useState<string | null>(null);
     const [members, setMembers] = useState<BoardMember[]>([])
     const [doneCollapsed, setDoneCollapsed] = useState(() => localStorage.getItem(DONE_COLLAPSED_KEY) === 'true')
+    const [filter, setFilter] = useState<TaskFilter>(NO_FILTER)
     const selectedTask = modal?.mode === 'edit' ? tasks?.find(task => task.id === modal.taskId) : undefined;
     const isModalOpen = modal?.mode === 'create' || selectedTask !== undefined
 
@@ -126,12 +128,13 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
     return (
         <>
             <div className="board-toolbar">
+                <BoardFilter filter={filter} members={members} onChange={setFilter}/>
                 <button type="button" className="new-task-button" onClick={() => handleAddTask('to-do')}>+ New task
                 </button>
             </div>
             <main className="kanban-board">
                 {STATUS_OPTIONS.map(column => {
-                    const columnTasks = tasks.filter(task => task.status === column.value)
+                    const columnTasks = tasks.filter(task => task.status === column.value && matchesFilter(task, filter))
                     const isDone = column.value === 'done'
                     return (<Column key={column.value} title={column.label}
                                     taskCount={columnTasks.length}

@@ -1,0 +1,45 @@
+.board-filter {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    margin-right: auto;
+}
+
+.board-filter label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.board-filter select {
+    padding: 6px 8px;
+    border: 1px solid var(--border-input);
+    border-radius: 6px;
+    background-color: var(--bg-input);
+    color: var(--text-heading);
+    font: inherit;
+    font-size: 14px;
+}
+
+.board-filter-clear {
+    padding: 7px 12px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--primary);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.board-filter-clear:hover {
+    text-decoration: underline;
+}
+
+.board-filter select:focus-visible,
+.board-filter-clear:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}

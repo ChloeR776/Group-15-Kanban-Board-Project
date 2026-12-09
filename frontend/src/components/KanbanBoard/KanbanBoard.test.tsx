@@ -90,4 +90,32 @@ describe('KanbanBoard', () => {
         expect(screen.queryByText('Ship it')).not.toBeInTheDocument()
         expect(screen.getByRole('button', {name: 'Expand Done column'})).toHaveAttribute('aria-expanded', 'false')
     });
+
+    it('should filter the board by owner and type', async () => {
+        // Given a board with tasks for different owners and types
+        vi.mocked(getMembers).mockResolvedValue([
+            {userId: 1, username: 'Alice Smith', email: 'alice@test.com', role: 'OWNER'},
+            {userId: 2, username: 'Bob Jones', email: 'bob@test.com', role: 'DEVELOPER'},
+        ])
+        vi.mocked(getTasks).mockResolvedValue([
+            {...baseTask, id: 1, title: 'Alice feature', assigneeId: 1, type: 'feature'},
+            {...baseTask, id: 2, title: 'Alice bug', assigneeId: 1, type: 'bug'},
+            {...baseTask, id: 3, title: 'Bob bug', assigneeId: 2, type: 'bug', status: 'review'},
+        ])
+        render(<KanbanBoard boardId={1}/>)
+        await screen.findByRole('option', {name: 'Alice Smith'})
+        // When the user filters to Alice's bugs
+        fireEvent.change(screen.getByLabelText('Owner'), {target: {value: '1'}})
+        fireEvent.change(screen.getByLabelText('Type'), {target: {value: 'bug'}})
+        // Then only Alice's bug shows and the counts match
+        expect(screen.getByText('Alice bug')).toBeInTheDocument()
+        expect(screen.queryByText('Alice feature')).not.toBeInTheDocument()
+        expect(screen.queryByText('Bob bug')).not.toBeInTheDocument()
+        expect(within(column('Review')).getByText('0')).toBeInTheDocument()
+        // When the user clears the filters
+        fireEvent.click(screen.getByRole('button', {name: 'Clear filters'}))
+        // Then every task shows again
+        expect(screen.getByText('Alice feature')).toBeInTheDocument()
+        expect(screen.getByText('Bob bug')).toBeInTheDocument()
+    });
 });
