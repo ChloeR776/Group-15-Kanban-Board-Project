@@ -64,11 +64,6 @@ function TaskModal({task, initialStatus, members = [], onClose, onSave, onDelete
             return String(formData.get(name)).trim() || null
         }
 
-        function getContextText(): string | null {
-            const context = getFormDataText('context')
-            return context === null || isUnchangedTemplate(context) ? null : context
-        }
-
         const title = getFormDataText('title')
         if (title === null) {
             return
@@ -80,7 +75,7 @@ function TaskModal({task, initialStatus, members = [], onClose, onSave, onDelete
             type: formData.get('type') as TaskType,
             description: getFormDataText('description'),
             dueDate: getFormDataText('dueDate'),
-            context: getContextText(),
+            context: getFormDataText('context'),
             aiToolUsed: formData.get('aiToolUsed') as AiTool || null,
             // An empty value means Unassigned
             assigneeId: formData.get('assigneeId') ? Number(formData.get('assigneeId')) : null,

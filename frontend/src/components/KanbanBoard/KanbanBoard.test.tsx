@@ -115,13 +115,34 @@ describe('KanbanBoard', () => {
 
     it('should remember a collapsed Done column', async () => {
         // Given the user collapsed the Done column earlier
-        localStorage.setItem('doneColumnCollapsed', 'true')
+        localStorage.setItem('doneColumnCollapsed:7:1', 'true')
         // When the board is opened
-        render(<KanbanBoard boardId={1}/>)
+        render(<KanbanBoard boardId={1} currentUserId={7}/>)
         await screen.findByText('Write tests')
         // Then the Done column starts collapsed
         expect(screen.queryByText('Ship it')).not.toBeInTheDocument()
         expect(screen.getByRole('button', {name: 'Expand Done column'})).toHaveAttribute('aria-expanded', 'false')
+    });
+
+    it('should only collapse the Done column for the user who collapsed it', async () => {
+        // Given one user collapses the Done column
+        const {unmount} = render(<KanbanBoard boardId={1} currentUserId={7}/>)
+        await screen.findByText('Ship it')
+        fireEvent.click(screen.getByRole('button', {name: 'Collapse Done column'}))
+        unmount()
+        // When a different user opens the same board in the same browser
+        render(<KanbanBoard boardId={1} currentUserId={8}/>)
+        // Then their Done column is still expanded
+        expect(await screen.findByText('Ship it')).toBeInTheDocument()
+    });
+
+    it('should remember the Done column separately for each board', async () => {
+        // Given a user collapsed the Done column on another board
+        localStorage.setItem('doneColumnCollapsed:7:2', 'true')
+        // When they open board 1
+        render(<KanbanBoard boardId={1} currentUserId={7}/>)
+        // Then its Done column is expanded
+        expect(await screen.findByText('Ship it')).toBeInTheDocument()
     });
 
     it('should filter the board by owner and type', async () => {
@@ -269,12 +290,12 @@ describe('KanbanBoard', () => {
         // Then the soonest is first and undated tasks are last
         const titles = within(column('To Do')).getAllByRole('heading', {level: 3}).map(heading => heading.textContent)
         expect(titles).toEqual(['Sooner', 'Later', 'No date'])
-        expect(localStorage.getItem('taskSortOrder')).toBe('due-date')
+        expect(localStorage.getItem('taskSortOrder:anonymous:1')).toBe('due-date')
     });
 
     it('should not reorder within a column unless using custom order', async () => {
         // Given the board is sorted by date added
-        localStorage.setItem('taskSortOrder', 'date-added')
+        localStorage.setItem('taskSortOrder:anonymous:1', 'date-added')
         vi.mocked(getTasks).mockResolvedValue([
             {...baseTask, id: 1, title: 'First', position: 0},
             {...baseTask, id: 2, title: 'Second', position: 1},

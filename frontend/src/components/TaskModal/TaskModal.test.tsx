@@ -3,6 +3,7 @@ import {describe, expect, it, vi} from "vitest";
 import {act, fireEvent, render, screen} from "@testing-library/react";
 import '@testing-library/jest-dom/vitest'
 import TaskModal from "./TaskModal.tsx";
+import {CONTEXT_TEMPLATE} from "../../helpers/contextTemplate.ts";
 import type {BoardMember} from "../../api/boards.ts";
 
 const testTask: Task = {
@@ -147,7 +148,7 @@ describe('TaskModal', () => {
         expect(screen.getByLabelText('Context')).toHaveValue('')
     });
 
-    it('should save no context when the template is left unchanged', () => {
+    it('should save the template headings when the context is left unchanged', () => {
         // Given a new task with the template untouched
         const onSave = vi.fn()
         render(<TaskModal onClose={() => {
@@ -155,8 +156,8 @@ describe('TaskModal', () => {
         // When the user gives it a title and clicks Save
         fireEvent.change(screen.getByLabelText(/Title/), {target: {value: 'New task'}})
         fireEvent.click(screen.getByRole('button', {name: 'Save'}))
-        // Then the task is saved with no context
-        expect(onSave).toHaveBeenCalledWith(expect.objectContaining({context: null}))
+        // Then the task is saved with the template headings as its context
+        expect(onSave).toHaveBeenCalledWith(expect.objectContaining({context: CONTEXT_TEMPLATE.trim()}))
     });
 
     it('should save the context when the template is filled in', () => {
