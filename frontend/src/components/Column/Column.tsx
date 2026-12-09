@@ -13,7 +13,7 @@ type ColumnProps = {
 function Column({title, children, taskCount, collapsed = false, onToggleCollapsed, onDropTask}: ColumnProps) {
     const [isDropTarget, setIsDropTarget] = useState(false)
 
-    function handleDragOver(event: DragEvent<HTMLElement>) {
+    function acceptTaskDrag(event: DragEvent<HTMLElement>) {
         if (!onDropTask || !event.dataTransfer.types.includes(TASK_DRAG_TYPE)) {
             return
         }
@@ -49,7 +49,7 @@ function Column({title, children, taskCount, collapsed = false, onToggleCollapse
 
     return (
         <section className={classNames.join(' ')} aria-label={title}
-                 onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}>
+                 onDragEnter={acceptTaskDrag} onDragOver={acceptTaskDrag} onDragLeave={handleDragLeave} onDrop={handleDrop}>
             <header className="column-header">
                 <h2>{title}</h2>
                 <span className="column-task-count">{taskCount}</span>

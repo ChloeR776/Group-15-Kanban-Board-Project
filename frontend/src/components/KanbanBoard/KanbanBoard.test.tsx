@@ -197,8 +197,10 @@ describe('KanbanBoard', () => {
         // When the user drags a task over Review
         const dataTransfer = new FakeDataTransfer()
         fireEvent.dragStart(card('Write tests'), {dataTransfer})
+        const accepted = !fireEvent.dragEnter(column('Review'), {dataTransfer})
         fireEvent.dragOver(column('Review'), {dataTransfer})
-        // Then Review is highlighted and To Do is not
+        // Then Review accepts the drag and is highlighted, and To Do is not
+        expect(accepted).toBe(true)
         expect(column('Review')).toHaveClass('column-drop-target')
         expect(column('To Do')).not.toHaveClass('column-drop-target')
         // When the drag leaves Review
