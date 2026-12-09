@@ -18,15 +18,43 @@ type TaskModalProps = {
     onDismissError?: () => void;
 }
 
+type CopyNotice = { copied: boolean, message: string }
+
+const COPY_NOTICE_DURATION = 3000
+
 function TaskModal({task, initialStatus, members = [], onClose, onSave, onDelete, error, onDismissError}: TaskModalProps) {
     const modalRef = useRef<HTMLDialogElement>(null);
     const [isSaving, setIsSaving] = useState(false);
     const [versionBeforeChange] = useState(task?.version)
+    const contextRef = useRef<HTMLTextAreaElement>(null);
+    const [copyNotice, setCopyNotice] = useState<CopyNotice | null>(null);
+
+    useEffect(() => {
+        if (!copyNotice) {
+            return
+        }
+        const timer = setTimeout(() => setCopyNotice(null), COPY_NOTICE_DURATION)
+        return () => clearTimeout(timer)
+    }, [copyNotice])
 
 
     useEffect(() => {
         modalRef.current?.showModal();
     }, [])
+
+    async function copyContext() {
+        const context = contextRef.current?.value.trim() ?? ''
+        if (context === '' || isUnchangedTemplate(context)) {
+            setCopyNotice({copied: false, message: "There's no context to copy yet."})
+            return
+        }
+        try {
+            await navigator.clipboard.writeText(context)
+            setCopyNotice({copied: true, message: 'Context copied to clipboard.'})
+        } catch {
+            setCopyNotice({copied: false, message: "Couldn't copy the context. Select the text and copy it yourself."})
+        }
+    }
 
     async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault()
@@ -136,8 +164,14 @@ function TaskModal({task, initialStatus, members = [], onClose, onSave, onDelete
                     <div className="task-modal-context">
                         <label className="task-modal-context-field">
                             Context
-                            <textarea defaultValue={task ? task.context ?? '' : CONTEXT_TEMPLATE} name="context"/>
+                            <textarea defaultValue={task ? task.context ?? '' : CONTEXT_TEMPLATE} name="context" ref={contextRef}/>
                         </label>
+                        <button type="button" className="task-modal-copy" onClick={copyContext}>Copy context</button>
+                        {copyNotice &&
+                            <p role={copyNotice.copied ? 'status' : 'alert'}
+                               className={copyNotice.copied ? 'copy-notice' : 'copy-notice copy-notice-failed'}>
+                                {copyNotice.message}
+                            </p>}
                         <label>
 
                             <span> AI tool<span className="task-modal-hint"> (optional)</span></span>
