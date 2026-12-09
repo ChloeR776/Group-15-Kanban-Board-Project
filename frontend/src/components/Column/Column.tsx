@@ -4,16 +4,24 @@ type ColumnProps = {
     title: string
     children: ReactNode
     taskCount: number
+    collapsed?: boolean
+    onToggleCollapsed?: () => void
 };
 
-function Column({title, children, taskCount}: ColumnProps) {
+function Column({title, children, taskCount, collapsed = false, onToggleCollapsed}: ColumnProps) {
     return (
-        <section className="column">
+        <section className={collapsed ? 'column column-collapsed' : 'column'} aria-label={title}>
             <header className="column-header">
                 <h2>{title}</h2>
                 <span className="column-task-count">{taskCount}</span>
+                {onToggleCollapsed &&
+                    <button type="button" className="column-toggle" onClick={onToggleCollapsed}
+                            aria-expanded={!collapsed}
+                            aria-label={collapsed ? `Expand ${title} column` : `Collapse ${title} column`}>
+                        {collapsed ? '»' : '«'}
+                    </button>}
             </header>
-            {children}
+            {!collapsed && children}
         </section>
     );
 }

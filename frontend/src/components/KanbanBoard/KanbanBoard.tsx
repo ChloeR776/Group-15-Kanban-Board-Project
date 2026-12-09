@@ -14,6 +14,8 @@ type ModalState = { mode: 'create', status: TaskStatus } | { mode: 'edit', taskI
 
 type ErrorMessage = { title: string, message: string }
 
+const DONE_COLLAPSED_KEY = 'doneColumnCollapsed'
+
 function KanbanBoard({boardId}: KanbanBoardProps) {
 
     const [modal, setModal] = useState<ModalState>(null)
@@ -21,6 +23,7 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
     const [saveError, setSaveError] = useState<ErrorMessage | null>(null);
     const [loadError, setLoadError] = useState<string | null>(null);
     const [members, setMembers] = useState<BoardMember[]>([])
+    const [doneCollapsed, setDoneCollapsed] = useState(() => localStorage.getItem(DONE_COLLAPSED_KEY) === 'true')
     const selectedTask = modal?.mode === 'edit' ? tasks?.find(task => task.id === modal.taskId) : undefined;
     const isModalOpen = modal?.mode === 'create' || selectedTask !== undefined
 
@@ -40,6 +43,12 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
         return () => taskChanges.close()
 
     }, [boardId]);
+
+    function toggleDoneCollapsed() {
+        const collapsed = !doneCollapsed
+        localStorage.setItem(DONE_COLLAPSED_KEY, String(collapsed))
+        setDoneCollapsed(collapsed)
+    }
 
     function handleEditTask(id: number) {
         setSaveError(null)
@@ -123,8 +132,11 @@ function KanbanBoard({boardId}: KanbanBoardProps) {
             <main className="kanban-board">
                 {STATUS_OPTIONS.map(column => {
                     const columnTasks = tasks.filter(task => task.status === column.value)
+                    const isDone = column.value === 'done'
                     return (<Column key={column.value} title={column.label}
-                                    taskCount={columnTasks.length}>
+                                    taskCount={columnTasks.length}
+                                    collapsed={isDone && doneCollapsed}
+                                    onToggleCollapsed={isDone ? toggleDoneCollapsed : undefined}>
                         {columnTasks.map(task => <TaskCard key={task.id} onSelect={() => handleEditTask(task.id)}
                                                            task={task}
                                                            assignee={members.find(member => member.userId === task.assigneeId)}/>)
